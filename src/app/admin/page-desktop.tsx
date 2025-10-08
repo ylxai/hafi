@@ -162,7 +162,7 @@ export default function AdminDashboardGrouped() {
 
   // Create event mutation
   const createEventMutation = useMutation({
-    mutationFn: async (eventData: any) => {
+    mutationFn: async (eventData: EventFormData) => {
       const response = await apiRequest("POST", "/api/admin/events", eventData);
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -191,7 +191,7 @@ export default function AdminDashboardGrouped() {
 
   // Update event mutation
   const updateEventMutation = useMutation({
-    mutationFn: async (eventData: any) => {
+    mutationFn: async (eventData: EventFormData & { id: string }) => {
       const response = await apiRequest("PUT", `/api/admin/events/${eventData.id}`, eventData);
       return response.json();
     },
@@ -315,7 +315,7 @@ export default function AdminDashboardGrouped() {
         description: "Foto berhasil ditambahkan ke slideshow",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "Gagal menambahkan foto ke slideshow",
@@ -337,7 +337,7 @@ export default function AdminDashboardGrouped() {
         description: "Foto berhasil dihapus dari slideshow",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "Gagal menghapus foto dari slideshow",
