@@ -4,8 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { healthMonitor } from '@/lib/health-monitor';
 import { alertManager } from '@/lib/alert-manager';
-import fs from 'fs';
-import path from 'path';
+// Removed unused imports: fs, path
 
 // 📊 GET - Get current system status and metrics
 export async function GET(request: NextRequest) {
