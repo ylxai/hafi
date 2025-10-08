@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { database } from '@/lib/database'; // Mengimpor database langsung
+import { database } from '@/lib/database';
+import { handleApiError, successResponse, validateRequiredFields, createValidationError } from '@/lib/api-error-handler';
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,14 +19,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    if (process.env.NODE_ENV === 'development') {
-      console.error('Get events error:', error);
-    }
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-    return NextResponse.json(
-      { message: "Failed to get events", error: errorMessage },
-      { status: 500 }
-    );
+    return handleApiError(error, 'GET /api/events');
   }
 }
 
@@ -33,27 +27,21 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     
-    // Validate required fields
-    if (!body.name || !body.date) {
-      return NextResponse.json(
-        { message: "Name and date are required" },
-        { status: 400 }
-      );
+    // Validate required fields using standardized helper
+    const validation = validateRequiredFields(body, ['name', 'date']);
+    if (!validation.isValid) {
+      return createValidationError(validation.missingFields);
     }
 
-    const event = await database.createEvent({ // Menggunakan database langsung
+    const event = await database.createEvent({
       name: body.name,
       date: body.date,
       access_code: body.accessCode || body.access_code,
       is_premium: body.isPremium || body.is_premium || false,
     });
     
-    return NextResponse.json(event);
-  } catch (error: any) {
-    console.error('Create event error:', error);
-    return NextResponse.json(
-      { message: "Failed to create event", error: error.message },
-      { status: 400 }
-    );
+    return successResponse(event, 201);
+  } catch (error) {
+    return handleApiError(error, 'POST /api/events');
   }
 } 

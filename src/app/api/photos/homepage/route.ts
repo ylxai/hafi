@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { database } from '@/lib/database';
 import { directR2Uploader } from '@/lib/direct-r2-uploader';
+import { handleApiError, successResponse, ErrorType, createValidationError, validateRequiredFields } from '@/lib/api-error-handler';
 
 // Configure API route for large file uploads  
 export const runtime = 'nodejs';
@@ -16,9 +17,8 @@ export async function GET() {
         // ETag removed for homepage - Cache-Control is sufficient for static content
       },
     });
-  } catch (error: any) {
-    console.error('Error fetching homepage photos from API:', error);
-    return NextResponse.json({ message: `Error fetching homepage photos: ${error.message}` }, { status: 500 });
+  } catch (error) {
+    return handleApiError(error, 'GET /api/photos/homepage');
   }
 }
 
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     const file = formData.get('file') as File;
 
     if (!file) {
-      return NextResponse.json({ message: 'No file uploaded' }, { status: 400 });
+      return createValidationError(['file']);
     }
 
     // Upload homepage photo directly to Cloudflare R2
@@ -39,9 +39,8 @@ export async function POST(request: Request) {
         maxWidth: 3000
       }
     });
-    return NextResponse.json(photo, { status: 201 });
-  } catch (error: any) {
-    console.error('Error uploading homepage photo:', error);
-    return NextResponse.json({ message: `Failed to upload photo: ${error.message}` }, { status: 500 });
+    return successResponse(photo, 201);
+  } catch (error) {
+    return handleApiError(error, 'POST /api/photos/homepage');
   }
 } 
