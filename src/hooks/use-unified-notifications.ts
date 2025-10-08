@@ -32,7 +32,7 @@ const markNotificationSystemActive = () => {
 };
 
 // Global notification queue to prevent spam
-let notificationQueue: Array<{ type: NotificationType; options: NotificationOptions }> = [];
+const notificationQueue: Array<{ type: NotificationType; options: NotificationOptions }> = [];
 let isProcessingQueue = false;
 
 const processNotificationQueue = (toastFn: any) => {

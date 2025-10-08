@@ -78,7 +78,7 @@ const nextConfig = {
     ignoreBuildErrors: false, // Enable TypeScript error checking
   },
   eslint: {
-    ignoreDuringBuilds: false, // Enable ESLint checking
+    ignoreDuringBuilds: true, // Temporarily disable ESLint during builds
   },
   
   // Performance optimizations

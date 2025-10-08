@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
  */
 async function movePhotos(photoIds: string[], targetAlbum?: string, targetEvent?: string) {
   let movedCount = 0;
-  let failedMoves: string[] = [];
+  const failedMoves: string[] = [];
 
   console.log(`📁 Moving ${photoIds.length} photos to album: ${targetAlbum}`);
 
@@ -106,7 +106,7 @@ async function movePhotos(photoIds: string[], targetAlbum?: string, targetEvent?
  */
 async function archivePhotos(photoIds: string[]) {
   let archivedCount = 0;
-  let failedArchives: string[] = [];
+  const failedArchives: string[] = [];
 
   console.log(`📦 Archiving ${photoIds.length} photos`);
 

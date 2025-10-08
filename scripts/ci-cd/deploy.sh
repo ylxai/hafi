@@ -68,7 +68,9 @@ check_env_vars() {
 install_dependencies() {
     log "📦 Installing dependencies..."
     
-    if command -v pnpm &> /dev/null; then
+    if command -v bun &> /dev/null; then
+        bun install --frozen-lockfile
+    elif command -v pnpm &> /dev/null; then
         pnpm install --frozen-lockfile --production=false
     else
         npm ci
@@ -82,14 +84,18 @@ run_tests() {
     log "🧪 Running tests..."
     
     # Run linting
-    if command -v pnpm &> /dev/null; then
+    if command -v bun &> /dev/null; then
+        bun run lint || warning "Linting failed"
+    elif command -v pnpm &> /dev/null; then
         pnpm run lint || warning "Linting failed"
     else
         npm run lint || warning "Linting failed"
     fi
     
     # Run type checking
-    if command -v pnpm &> /dev/null; then
+    if command -v bun &> /dev/null; then
+        bun run build || error "Build failed"
+    elif command -v pnpm &> /dev/null; then
         pnpm run build || error "Build failed"
     else
         npm run build || error "Build failed"

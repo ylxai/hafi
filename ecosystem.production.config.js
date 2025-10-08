@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: 'hafiportrait-app',
-      script: 'pnpm',
+      script: 'bun',
       args: 'start',
       exec_mode: 'cluster',
       instances: 1,

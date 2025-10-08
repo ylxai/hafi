@@ -51,13 +51,16 @@ if [ -f "$HOME/.nvm/nvm.sh" ]; then
     echo "✅ Node.js version: $(node --version)"
     echo "✅ npm version: $(npm --version)"
     
-    # Check if pnpm is available
-    if command -v pnpm &> /dev/null; then
+    # Check if bun is available
+    if command -v bun &> /dev/null; then
+        echo "✅ bun version: $(bun --version)"
+    elif command -v pnpm &> /dev/null; then
         echo "✅ pnpm version: $(pnpm --version)"
     else
-        echo "📥 Installing pnpm via npm..."
-        npm install -g pnpm
-        check_success "pnpm installation"
+        echo "📥 Installing bun..."
+        curl -fsSL https://bun.sh/install | bash
+        export PATH="$HOME/.bun/bin:$PATH"
+        check_success "bun installation"
     fi
 else
     echo "⚠️  NVM not found, trying direct paths..."
@@ -75,9 +78,13 @@ fi
 
 # 4. Install dependencies if package.json changed
 echo "📦 Checking dependencies..."
-if git diff HEAD~1 --name-only | grep -q "package.json\|pnpm-lock.yaml"; then
+if git diff HEAD~1 --name-only | grep -q "package.json\|bun.lock\|pnpm-lock.yaml"; then
     echo "📦 Dependencies changed, installing..."
-    pnpm install --frozen-lockfile
+    if command -v bun &> /dev/null; then
+        bun install --frozen-lockfile
+    else
+        pnpm install --frozen-lockfile
+    fi
     check_success "Dependencies installation"
 else
     echo "📦 No dependency changes, skipping install"
@@ -86,7 +93,11 @@ fi
 # 5. Build application
 echo "🔨 Building application..."
 rm -rf .next
-pnpm build
+if command -v bun &> /dev/null; then
+    bun run build
+else
+    pnpm build
+fi
 check_success "Application build"
 
 # 6. Restart PM2 applications

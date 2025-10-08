@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     console.log(`📁 Moving ${photoIds.length} photos to album: ${targetAlbum}, event: ${targetEvent}`);
 
     let movedCount = 0;
-    let failedMoves: { id: string; error: string }[] = [];
+    const failedMoves: { id: string; error: string }[] = [];
 
     // Import supabase client
     const { supabaseAdmin } = await import('@/lib/supabase');

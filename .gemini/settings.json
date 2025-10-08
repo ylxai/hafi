@@ -35,6 +35,14 @@
       "env": {
         "SUPABASE_ACCESS_TOKEN": "sbp_9913cf476e9398d5e0a20d45e2f0930799ebd563"
       }
+    },
+    "bun-docs": {
+      "type": "stdio",
+      "command": "bunx",
+      "args": [
+        "bun-doc-mcp"
+      ],
+      "env": {}
     }
   }
 }

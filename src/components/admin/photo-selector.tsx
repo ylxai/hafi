@@ -101,7 +101,7 @@ export function PhotoSelector({ eventId, className = '' }: PhotoSelectorProps) {
 
   // Filter and sort photos
   const filteredAndSortedPhotos = useMemo(() => {
-    let filtered = photos.filter(photo => {
+    const filtered = photos.filter(photo => {
       const matchesSearch = 
         photo.original_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         photo.uploader_name.toLowerCase().includes(searchQuery.toLowerCase());

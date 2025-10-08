@@ -482,10 +482,10 @@ async function setupExternalWebSocket() {
     
     console.log('\n🎉 External WebSocket setup completed successfully!');
     console.log('\n📝 Next steps:');
-    console.log('   1. Run: npm run dev (to test locally)');
+    console.log('   1. Run: bun dev (to test locally)');
     console.log('   2. Run: node scripts/test-external-websocket.js (to test connection)');
     console.log('   3. Lewati langkah Vercel (gunakan VPS .env)');
-    console.log('   4. Deploy ke VPS: pnpm build && pm2 restart ecosystem.config.js');
+    console.log('   4. Deploy ke VPS: bun run build && pm2 restart ecosystem.config.js');
     console.log('\n🔧 Files created/updated:');
     console.log('   - .env.local');
     console.log('   - vercel-websocket-config.json');

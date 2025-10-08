@@ -49,9 +49,9 @@ check_requirements() {
         exit 1
     fi
     
-    # Check npm/pnpm
-    if ! command -v pnpm &> /dev/null && ! command -v npm &> /dev/null; then
-        log_error "Neither pnpm nor npm is installed."
+    # Check bun/pnpm/npm
+    if ! command -v bun &> /dev/null && ! command -v pnpm &> /dev/null && ! command -v npm &> /dev/null; then
+        log_error "Neither bun, pnpm, nor npm is installed."
         exit 1
     fi
     
@@ -159,7 +159,9 @@ setup_pm2() {
     # Check if PM2 is installed
     if ! command -v pm2 &> /dev/null; then
         log_info "Installing PM2..."
-        if command -v pnpm &> /dev/null; then
+        if command -v bun &> /dev/null; then
+            bun add -g pm2
+        elif command -v pnpm &> /dev/null; then
             pnpm add -g pm2
         else
             npm install -g pm2
