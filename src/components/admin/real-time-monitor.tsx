@@ -41,7 +41,7 @@ export function RealTimeMonitor({ className }: RealTimeMonitorProps) {
   const [metricsHistory, setMetricsHistory] = useState<PerformanceMetrics[]>([]);
   const [isLive, setIsLive] = useState(true);
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
-  const [dslrData, setDslrData] = useState<any>(null);
+  const [dslrData, setDslrData] = useState<Record<string, unknown> | null>(null);
 
   // 🔄 Load real-time data
   const loadData = async () => {
@@ -90,15 +90,6 @@ export function RealTimeMonitor({ className }: RealTimeMonitorProps) {
     }
   }, [isLive]);
 
-  // 🎨 Get status color
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'healthy': return 'text-green-600';
-      case 'warning': return 'text-yellow-600';
-      case 'critical': return 'text-red-600';
-      default: return 'text-gray-600';
-    }
-  };
 
   // 🎨 Get status badge variant
   const getStatusBadge = (status: string) => {
@@ -147,7 +138,7 @@ export function RealTimeMonitor({ className }: RealTimeMonitorProps) {
       {/* 🎛️ Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center space-x-4">
-          <Badge variant={getStatusBadge(metrics.overallStatus) as any} className="text-sm">
+          <Badge variant={getStatusBadge(metrics.overallStatus) as "default" | "secondary" | "destructive" | "outline"} className="text-sm">
             {metrics.overallStatus.toUpperCase()}
           </Badge>
         </div>
@@ -299,7 +290,7 @@ export function RealTimeMonitor({ className }: RealTimeMonitorProps) {
                       ) : (
                         <AlertCircle className="h-5 w-5 text-red-500" />
                       )}
-                      <Badge variant={getStatusBadge(check.status) as any}>
+                      <Badge variant={getStatusBadge(check.status) as "default" | "secondary" | "destructive" | "outline"}>
                         {check.status}
                       </Badge>
                     </div>
@@ -615,7 +606,7 @@ export function RealTimeMonitor({ className }: RealTimeMonitorProps) {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  <Badge variant={getStatusBadge(metrics.metrics.database.status) as any}>
+                  <Badge variant={getStatusBadge(metrics.metrics.database.status) as "default" | "secondary" | "destructive" | "outline"}>
                     {metrics.metrics.database.status.toUpperCase()}
                   </Badge>
                   <p className="text-sm text-muted-foreground">
@@ -756,7 +747,7 @@ export function RealTimeMonitor({ className }: RealTimeMonitorProps) {
                         <tr key={index} className="border-b">
                           <td className="p-2">{new Date(metric.timestamp).toLocaleTimeString()}</td>
                           <td className="p-2">
-                            <Badge variant={getStatusBadge(metric.overallStatus) as any} className="text-xs">
+                            <Badge variant={getStatusBadge(metric.overallStatus) as "default" | "secondary" | "destructive" | "outline"} className="text-xs">
                               {metric.overallStatus}
                             </Badge>
                           </td>

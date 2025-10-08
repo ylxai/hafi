@@ -3,9 +3,9 @@
  * GET /api/monitoring/health
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { corsResponse, corsErrorResponse, handleOptions } from '@/lib/cors';
+import { corsResponse, handleOptions } from '@/lib/cors';
 
 // Handle OPTIONS preflight requests
 export async function OPTIONS(request: NextRequest) {
@@ -112,7 +112,7 @@ async function checkStorage(): Promise<HealthCheck> {
     };
 
     const missingConfig = Object.entries(storageConfig)
-      .filter(([key, value]) => !value)
+      .filter(([, value]) => !value)
       .map(([key]) => key);
 
     if (missingConfig.length > 0) {
@@ -282,7 +282,6 @@ export async function GET(request: NextRequest) {
     ]);
 
     const checks = [databaseCheck, storageCheck, externalServicesCheck, environmentCheck];
-    const totalResponseTime = Date.now() - startTime;
 
     // Calculate overall health
     const healthyChecks = checks.filter(check => check.status === 'healthy').length;

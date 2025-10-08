@@ -57,7 +57,7 @@ export function EventBackupManager({
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [isArchiving, setIsArchiving] = useState(false);
   const [backupStatus, setBackupStatus] = useState<BackupStatus | null>(null);
-  const [archiveInfo, setArchiveInfo] = useState<any>(null);
+  const [archiveInfo, setArchiveInfo] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -155,8 +155,8 @@ export function EventBackupManager({
       } else {
         throw new Error(result.message || 'Backup failed');
       }
-    } catch (error: any) {
-      setError(`Backup failed: ${error.message}`);
+    } catch (error: unknown) {
+      setError(`Backup failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
       setIsBackingUp(false);
     }
   };
@@ -217,8 +217,8 @@ export function EventBackupManager({
       } else {
         throw new Error(result.message || 'Archive failed');
       }
-    } catch (error: any) {
-      setError(`Archive failed: ${error.message}`);
+    } catch (error: unknown) {
+      setError(`Archive failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsArchiving(false);
     }

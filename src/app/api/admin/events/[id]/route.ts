@@ -9,7 +9,7 @@ export async function PUT(
     const { id: eventId } = await params;
     const body = await request.json();
     
-    const updatedEvent = await database.updateEvent(eventId, {
+    await database.updateEvent(eventId, {
       name: body.name,
       date: body.date,
       access_code: body.accessCode || body.access_code,
@@ -17,7 +17,7 @@ export async function PUT(
       status: body.status,
     });
     
-    return NextResponse.json(updatedEvent);
+    return NextResponse.json({ success: true, message: "Event updated successfully" });
   } catch (error: Error) {
     console.error('Update event error:', error);
     return NextResponse.json(

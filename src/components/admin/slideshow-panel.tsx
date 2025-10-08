@@ -19,8 +19,8 @@ import { cn } from "@/lib/utils";
 interface SlideshowPanelProps {
   isOpen: boolean;
   onClose: () => void;
-  slideshowPhotos: any[];
-  homepagePhotos: any[];
+  slideshowPhotos: Array<{ id: string; url: string; original_name?: string; order_index?: number }>;
+  homepagePhotos: Array<{ id: string; url: string; original_name?: string }>;
   onAddToSlideshow: (photoId: string) => void;
   onRemoveFromSlideshow: (photoId: string) => void;
   isAddingToSlideshow?: boolean;

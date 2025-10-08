@@ -63,7 +63,7 @@ export function useWebSocketRealtime(options: UseWebSocketOptions = {}) {
   }, []);
 
   // Send message
-  const sendMessage = useCallback((type: string, payload: Record<string, any>) => {
+  const sendMessage = useCallback((type: string, payload: Record<string, unknown>) => {
     wsClient.current.send(type, payload);
   }, []);
 
@@ -191,9 +191,9 @@ export function useWebSocketRealtime(options: UseWebSocketOptions = {}) {
  * Hook untuk DSLR real-time monitoring
  */
 export function useDSLRRealtime() {
-  const [dslrStatus, setDslrStatus] = useState<any>(null);
-  const [cameraStatus, setCameraStatus] = useState<any>(null);
-  const [uploadProgress, setUploadProgress] = useState<any>(null);
+  const [dslrStatus, setDslrStatus] = useState<{ status: string; timestamp: string; cameraModel?: string } | null>(null);
+  const [cameraStatus, setCameraStatus] = useState<{ status: string; cameraModel?: string; timestamp: string } | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<{ fileName: string; progress: number; status: string } | null>(null);
 
   const { isConnected, subscribe, unsubscribe, getCurrentStatus } = useWebSocketRealtime({
     channels: ['dslr'],

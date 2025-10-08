@@ -70,7 +70,7 @@ export function useDeviceDetection(): DeviceInfo {
       let isLowEndDevice = false;
 
       if ('connection' in navigator) {
-        const connection = (navigator as any).connection;
+        const connection = (navigator as never).connection;
         connectionType = connection?.effectiveType;
 
         // Detect low-end devices based on connection and hardware
@@ -113,7 +113,7 @@ export function useDeviceDetection(): DeviceInfo {
 
     // Listen for connection changes
     if ('connection' in navigator) {
-      const connection = (navigator as any).connection;
+      const connection = (navigator as never).connection;
       connection?.addEventListener('change', updateDeviceInfo);
     }
 
@@ -123,7 +123,7 @@ export function useDeviceDetection(): DeviceInfo {
       window.removeEventListener('orientationchange', updateDeviceInfo);
 
       if ('connection' in navigator) {
-        const connection = (navigator as any).connection;
+        const connection = (navigator as never).connection;
         connection?.removeEventListener('change', updateDeviceInfo);
       }
     };

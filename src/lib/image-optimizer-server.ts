@@ -4,10 +4,10 @@
  */
 
 // Conditional import for Sharp (optional dependency)
-let sharp: any;
+let sharp: unknown;
 try {
   sharp = require('sharp');
-} catch (error) {
+} catch {
   console.warn('Sharp not available, image optimization disabled');
   sharp = null;
 }
@@ -38,10 +38,10 @@ export interface OptimizedImages {
 }
 
 export class ImageOptimizerServer {
-  private supabase: any;
+  private supabase: unknown;
   private bucketName: string;
 
-  constructor(supabase: any, bucketName: string = 'photos') {
+  constructor(supabase: unknown, bucketName: string = 'photos') {
     this.supabase = supabase;
     this.bucketName = bucketName;
   }

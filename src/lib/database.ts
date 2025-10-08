@@ -257,7 +257,7 @@ class DatabaseService {
 
   // --- Event Status Management Methods ---
   async updateEventStatus(id: string, status: string): Promise<Event> {
-    const updates: { status: string; [key: string]: any } = { status };
+    const updates: { status: string; [key: string]: unknown } = { status };
     
     // Add timestamp for specific status changes
     if (status === 'archived') {
@@ -615,7 +615,7 @@ class DatabaseService {
       let googleDriveBackupUrl = null;
       try {
         console.log('☁️ Starting Google Drive backup...');
-        const GoogleDriveStorage = require('./google-drive-storage.js');
+        const { GoogleDriveStorage } = await import('./google-drive-storage.js');
         const gdStorage = new GoogleDriveStorage();
         
         // Create backup file name
@@ -708,7 +708,7 @@ class DatabaseService {
       let googleDriveBackupUrl = null;
       try {
         console.log('☁️ Starting Google Drive backup for homepage photo...');
-        const GoogleDriveStorage = require('./google-drive-storage.js');
+        const { GoogleDriveStorage } = await import('./google-drive-storage.js');
         const gdStorage = new GoogleDriveStorage();
         
         // Create backup file name
@@ -1074,7 +1074,7 @@ class DatabaseService {
   }
 
   async likePhoto(photoId: string): Promise<void> {
-    const { data, error } = await this.supabase.rpc('increment_likes', { photo_id: photoId }); // Panggil fungsi RPC
+    const { error } = await this.supabase.rpc('increment_likes', { photo_id: photoId }); // Panggil fungsi RPC
     if (error) throw error;
   }
 
@@ -1101,7 +1101,7 @@ class DatabaseService {
   }
 
   async heartMessage(messageId: string): Promise<void> {
-    const { data, error } = await this.supabase.rpc('increment_hearts', { message_id: messageId }); // Panggil fungsi RPC
+    const { error } = await this.supabase.rpc('increment_hearts', { message_id: messageId }); // Panggil fungsi RPC
     if (error) throw error;
   }
 
@@ -1191,14 +1191,14 @@ class DatabaseService {
   // --- DEPRECATED: Raw Query Method ---
   // This method has been removed due to security and maintainability concerns.
   // Use proper Supabase client methods instead.
-  async query(sql: string, params?: unknown[]): Promise<Record<string, any>[]> {
+  async query(_sql: string, _params?: unknown[]): Promise<Record<string, unknown>[]> {
     console.error('🚨 DEPRECATED: Raw query method has been removed for security reasons');
     console.error('Use proper Supabase client methods like getAllPricingPackages(), createPricingPackage(), etc.');
     throw new Error('Raw query method is deprecated. Use specific typed methods instead.');
   }
 
   // --- Pricing Packages Methods ---
-  async getAllPricingPackages(): Promise<any[]> {
+  async getAllPricingPackages(): Promise<Array<Record<string, unknown>>> {
     const { data, error } = await this.supabase
       .from('pricing_packages')
       .select('*')
@@ -1209,7 +1209,7 @@ class DatabaseService {
     return data || [];
   }
 
-  async getActivePricingPackages(): Promise<any[]> {
+  async getActivePricingPackages(): Promise<Array<Record<string, unknown>>> {
     const { data, error } = await this.supabase
       .from('pricing_packages')
       .select('*')
@@ -1221,9 +1221,9 @@ class DatabaseService {
     return data || [];
   }
 
-  async createPricingPackage(packageData: Record<string, any>): Promise<Record<string, any>> {
+  async createPricingPackage(packageData: Record<string, unknown>): Promise<Record<string, unknown>> {
     // Get next sort order
-    const { data: maxData, error: maxError } = await this.supabase
+    const { data: maxData } = await this.supabase
       .from('pricing_packages')
       .select('sort_order')
       .order('sort_order', { ascending: false })
@@ -1245,7 +1245,7 @@ class DatabaseService {
     return data;
   }
 
-  async updatePricingPackage(id: string, packageData: Record<string, any>): Promise<Record<string, any>> {
+  async updatePricingPackage(id: string, packageData: Record<string, unknown>): Promise<Record<string, unknown>> {
     const { data, error } = await this.supabase
       .from('pricing_packages')
       .update({
@@ -1269,7 +1269,7 @@ class DatabaseService {
     if (error) throw error;
   }
 
-  async togglePricingPackageActive(id: string, is_active: boolean): Promise<any> {
+  async togglePricingPackageActive(id: string, is_active: boolean): Promise<Record<string, unknown>> {
     const { data, error } = await this.supabase
       .from('pricing_packages')
       .update({ 

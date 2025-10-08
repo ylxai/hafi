@@ -36,7 +36,7 @@ interface CleanupRecommendation {
   description: string;
   count: number;
   potentialSavings: number;
-  items?: any[];
+  items?: Array<Record<string, unknown>>;
 }
 
 interface StorageManagerProps {

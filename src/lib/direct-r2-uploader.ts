@@ -35,7 +35,7 @@ export class DirectR2Uploader {
   private s3Client: S3Client;
   private bucketName: string;
   private publicUrl: string;
-  private googleDrive: any;
+  private googleDrive: { uploadFile: (file: File, options: Record<string, unknown>) => Promise<{ id: string; webViewLink: string }> } | null;
 
   constructor() {
     // Validate R2 credentials
@@ -282,7 +282,7 @@ export class DirectR2Uploader {
   /**
    * Save photo data to database
    */
-  private async saveToDatabase(photoData: any): Promise<UploadResult> {
+  private async saveToDatabase(photoData: { fileName: string; fileSize: number; eventId: string; url: string; mimeType?: string }): Promise<UploadResult> {
     try {
       // Use Supabase admin client
       const { data: photo, error } = await supabaseAdmin

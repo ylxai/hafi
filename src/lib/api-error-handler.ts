@@ -9,12 +9,12 @@ export interface ApiError {
   message: string;
   code?: string;
   statusCode: number;
-  details?: any;
+  details?: Record<string, unknown>;
   timestamp: string;
   requestId?: string;
 }
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   error?: ApiError;
@@ -66,7 +66,7 @@ export const STATUS_CODES = {
 export function createApiError(
   type: ErrorType,
   customMessage?: string,
-  details?: any,
+  details?: Record<string, unknown>,
   requestId?: string
 ): ApiError {
   return {
@@ -159,7 +159,7 @@ export function handleApiError(
  * Validation helper
  */
 export function validateRequiredFields(
-  data: Record<string, any>,
+  data: Record<string, unknown>,
   requiredFields: string[]
 ): { isValid: boolean; missingFields: string[] } {
   const missingFields = requiredFields.filter(field => {
@@ -201,10 +201,10 @@ export function successResponse<T>(data: T, status: number = 200): NextResponse 
  * Async error wrapper for API routes
  */
 export function asyncErrorHandler(
-  handler: (request: any, context?: any) => Promise<NextResponse>,
+  handler: (request: Request, context?: { params: Record<string, string> }) => Promise<NextResponse>,
   context: string
 ) {
-  return async (request: any, routeContext?: any): Promise<NextResponse> => {
+  return async (request: Request, routeContext?: { params: Record<string, string> }): Promise<NextResponse> => {
     try {
       return await handler(request, routeContext);
     } catch (error) {

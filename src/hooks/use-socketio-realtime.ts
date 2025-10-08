@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { getSocketIOClient, SocketIOMessage, NotificationPayload } from '@/lib/socketio-client';
+import { getSocketIOClient, NotificationPayload } from '@/lib/socketio-client';
 
 // Define comprehensive interfaces for SocketIO data
 interface ConnectionInfo {
@@ -14,37 +14,40 @@ interface ConnectionInfo {
   version?: string;
   pingInterval?: number;
   pingTimeout?: number;
+  reason?: string;
 }
 
-interface ServerStatus {
-  uptime: number;
-  memory: number;
-  cpu: number;
-  connectedClients: number;
-  version: string;
+// Used interfaces for real functionality
+interface ServerInfo {
+  transport: string;
+  connectionInfo: ConnectionInfo;
 }
 
-interface EventProgress {
-  eventId: string;
-  status: 'uploading' | 'processing' | 'completed' | 'failed';
+interface DslrStatusData {
+  status: string;
+  cameraStatus?: string;
+  cameraModel?: string;
+  lastCameraUpdate?: string;
+  timestamp: string;
+}
+
+interface CameraStatusData {
+  status: string;
+  cameraModel: string;
+  timestamp: string;
+}
+
+interface BackupStatusData {
+  backups?: Array<Record<string, unknown>>;
+  timestamp: string;
+}
+
+interface UploadProgressData {
+  fileName: string;
   progress: number;
-  currentFile?: string;
-  totalFiles?: number;
-  processedFiles?: number;
-}
-
-interface RoomInfo {
-  room: string;
-  participants: number;
-  timestamp: string;
-  events?: string[];
-}
-
-interface HealthStatus {
-  status: 'healthy' | 'warning' | 'critical';
-  checks: Record<string, boolean>;
-  timestamp: string;
-  details?: Record<string, any>;
+  total: number;
+  status: 'uploading' | 'processing' | 'completed' | 'failed';
+  uploadId?: string;
 }
 
 // Generic Socket.IO hook
@@ -78,7 +81,7 @@ export function useSocketIORealtime() {
       setConnectionInfo(info);
     };
 
-    const handleTransportUpgrade = (data: any) => {
+    const handleTransportUpgrade = (data: { transport: string }) => {
       setTransport(data.transport);
     };
 
@@ -112,7 +115,7 @@ export function useSocketIORealtime() {
     clientRef.current.leaveRoom(roomName);
   }, []);
 
-  const sendMessage = useCallback((type: string, payload: Record<string, any>, room?: string) => {
+  const sendMessage = useCallback((type: string, payload: Record<string, unknown>, room?: string) => {
     clientRef.current.send(type, payload, room);
   }, []);
 
@@ -135,7 +138,7 @@ export function useSocketIORealtime() {
 
 // DSLR monitoring hook dengan Socket.IO
 export function useDSLRRealtimeSocketIO() {
-  const [dslrStatus, setDslrStatus] = useState<any>(null);
+  const [dslrStatus, setDslrStatus] = useState<DslrStatusData | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [transport, setTransport] = useState<string>('unknown');
   const [error, setError] = useState<string | null>(null);
@@ -185,7 +188,7 @@ export function useDSLRRealtimeSocketIO() {
   useEffect(() => {
     const client = clientRef.current;
 
-    const handleConnected = (data: any) => {
+    const handleConnected = (data: ConnectionInfo) => {
       setIsConnected(true);
       setTransport(data.transport || 'unknown');
       setError(null);
@@ -198,7 +201,7 @@ export function useDSLRRealtimeSocketIO() {
       }
     };
 
-    const handleDisconnected = (data: any) => {
+    const handleDisconnected = (data: ConnectionInfo) => {
       setIsConnected(false);
       setError(data.reason || 'Disconnected');
       roomJoinedRef.current = false;
@@ -232,7 +235,7 @@ export function useDSLRRealtimeSocketIO() {
       }
     };
 
-    const handleRoomJoined = (data: any) => {
+    const handleRoomJoined = (data: { room: string }) => {
       if (data.room === 'dslr-monitoring') {
         console.log('📍 Joined DSLR monitoring room');
         roomJoinedRef.current = true;
@@ -240,7 +243,7 @@ export function useDSLRRealtimeSocketIO() {
       }
     };
 
-    const handleTransportUpgrade = (data: any) => {
+    const handleTransportUpgrade = (data: { transport: string }) => {
       setTransport(data.transport);
     };
 
@@ -339,7 +342,7 @@ export function useDSLRRealtimeSocketIO() {
 
 // Backup monitoring hook dengan Socket.IO
 export function useBackupRealtimeSocketIO() {
-  const [backupStatus, setBackupStatus] = useState<any[]>([]);
+  const [backupStatus, setBackupStatus] = useState<Array<Record<string, unknown>>>([]);
   const [isConnected, setIsConnected] = useState(false);
   const [transport, setTransport] = useState<string>('unknown');
   const [error, setError] = useState<string | null>(null);
@@ -389,7 +392,7 @@ export function useBackupRealtimeSocketIO() {
   useEffect(() => {
     const client = clientRef.current;
 
-    const handleConnected = (data: any) => {
+    const handleConnected = (data: ConnectionInfo) => {
       setIsConnected(true);
       setTransport(data.transport || 'unknown');
       setError(null);
@@ -402,7 +405,7 @@ export function useBackupRealtimeSocketIO() {
       }
     };
 
-    const handleDisconnected = (data: any) => {
+    const handleDisconnected = (data: ConnectionInfo) => {
       setIsConnected(false);
       setError(data.reason || 'Disconnected');
       roomJoinedRef.current = false;
@@ -431,7 +434,7 @@ export function useBackupRealtimeSocketIO() {
       }
     };
 
-    const handleRoomJoined = (data: any) => {
+    const handleRoomJoined = (data: { room: string }) => {
       if (data.room === 'backup-status') {
         console.log('📍 Joined backup monitoring room');
         roomJoinedRef.current = true;
@@ -439,7 +442,7 @@ export function useBackupRealtimeSocketIO() {
       }
     };
 
-    const handleTransportUpgrade = (data: any) => {
+    const handleTransportUpgrade = (data: { transport: string }) => {
       setTransport(data.transport);
     };
 
@@ -560,7 +563,7 @@ export function useSystemNotificationsSocketIO() {
       setUnreadCount(prev => prev + 1);
     };
 
-    const handleRoomJoined = (data: any) => {
+    const handleRoomJoined = (data: { room: string }) => {
       if (data.room === 'admin-notifications') {
         console.log('📍 Joined admin notifications room');
         roomJoinedRef.current = true;
@@ -612,7 +615,7 @@ export function useSystemNotificationsSocketIO() {
 
 // Upload progress hook
 export function useUploadProgressSocketIO() {
-  const [uploads, setUploads] = useState<Map<string, any>>(new Map());
+  const [uploads, setUploads] = useState<Map<string, UploadProgressData>>(new Map());
   const [isConnected, setIsConnected] = useState(false);
   
   const clientRef = useRef(getSocketIOClient());

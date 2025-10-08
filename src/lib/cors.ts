@@ -122,7 +122,7 @@ export function handleCors(response: NextResponse, origin?: string) {
   return response;
 }
 
-export function corsResponse(data: any, status: number = 200, origin?: string) {
+export function corsResponse(data: unknown, status: number = 200, origin?: string) {
   const response = NextResponse.json(data, { status });
   return handleCors(response, origin);
 }
@@ -143,8 +143,8 @@ export function handleOptions(origin?: string) {
 }
 
 // Enhanced CORS middleware for API routes
-export function withCors(handler: Function) {
-  return async (request: Request, ...args: any[]) => {
+export function withCors(handler: (request: Request, ...args: unknown[]) => Promise<Response>) {
+  return async (request: Request, ...args: unknown[]) => {
     const origin = request.headers.get('origin') || request.headers.get('referer') || undefined;
     
     // Handle preflight requests

@@ -1095,7 +1095,7 @@ export default function AdminDashboardGrouped() {
                       <Tabs value={selectedPhotoTab} onValueChange={setSelectedPhotoTab} className="w-full">
                         <TabsList className="grid w-full grid-cols-3 mb-6">
                           <TabsTrigger value="homepage" className="flex items-center gap-2">
-                            <Image className="w-4 h-4" />
+                            <Image className="w-4 h-4" alt="" />
                             <span className="hidden sm:inline">Homepage</span>
                             <span className="sm:hidden">Home</span>
                           </TabsTrigger>
@@ -1200,7 +1200,7 @@ export default function AdminDashboardGrouped() {
                             </div>
                           ) : (
                             <div className="text-center py-12 text-gray-500">
-                              <Image className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                              <Image className="h-12 w-12 mx-auto mb-4 text-gray-300" alt="" />
                               <p>Belum ada foto di galeri homepage.</p>
                             </div>
                           )}
@@ -1277,7 +1277,7 @@ export default function AdminDashboardGrouped() {
                             {/* Add from gallery section */}
                             <div className="border rounded-lg p-4 bg-gray-50">
                               <h4 className="font-medium mb-3 flex items-center gap-2">
-                                <Image className="w-4 h-4" />
+                                <Image className="w-4 h-4" alt="" />
                                 Add from Homepage Gallery
                               </h4>
                               <div className="grid grid-cols-3 md:grid-cols-6 gap-2 max-h-48 overflow-y-auto">

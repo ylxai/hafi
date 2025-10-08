@@ -127,8 +127,8 @@ export default function EventErrorBoundary({ children, eventId, onRetry }: Event
     <BaseErrorBoundary
       fallback={<EventErrorFallback eventId={eventId} onRetry={onRetry} />}
       onError={handleError}
-      resetKeys={[eventId as any]}
-      resetOnPropsChange={eventId as any}
+      resetKeys={[eventId]}
+      resetOnPropsChange={eventId}
     >
       {children}
     </BaseErrorBoundary>

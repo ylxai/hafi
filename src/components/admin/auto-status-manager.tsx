@@ -6,13 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   RefreshCw, 
-  Clock, 
-  Archive, 
-  Play, 
   CheckCircle,
   AlertTriangle,
   Zap,
-  Settings,
   TrendingUp
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -25,8 +21,8 @@ interface AutoStatusManagerProps {
 export function AutoStatusManager({ onRefresh }: AutoStatusManagerProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [lastHealthCheck, setLastHealthCheck] = useState<any>(null);
-  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [lastHealthCheck, setLastHealthCheck] = useState<Record<string, unknown> | null>(null);
+  const [suggestions, setSuggestions] = useState<Array<Record<string, unknown>>>([]);
 
   const runHealthCheck = async () => {
     setIsLoading(true);
@@ -54,7 +50,7 @@ export function AutoStatusManager({ onRefresh }: AutoStatusManagerProps) {
       });
 
       if (onRefresh) onRefresh();
-    } catch (error) {
+    } catch {
       toast({
         title: "Health Check Failed",
         description: "Terjadi kesalahan saat menjalankan health check.",
@@ -89,7 +85,7 @@ export function AutoStatusManager({ onRefresh }: AutoStatusManagerProps) {
       });
 
       if (onRefresh) onRefresh();
-    } catch (error) {
+    } catch {
       toast({
         title: "Auto-Complete Failed",
         description: "Gagal menjalankan auto-complete events.",

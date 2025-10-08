@@ -5,7 +5,7 @@ import { useState, useCallback, useEffect } from 'react';
 interface ErrorRecoveryOptions {
   maxRetries?: number;
   retryDelay?: number;
-  fallbackData?: any;
+  fallbackData?: unknown;
   onError?: (error: Error, retryCount: number) => void;
   onRecovery?: (retryCount: number) => void;
 }

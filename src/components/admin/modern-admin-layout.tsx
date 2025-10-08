@@ -32,7 +32,7 @@ import { Badge } from "@/components/ui/badge";
 interface MenuItem {
   id: string;
   label: string;
-  icon: React.ComponentType<any>;
+  icon: React.ComponentType<{ className?: string }>;
   badge?: number;
   children?: MenuItem[];
   action?: () => void;
@@ -42,9 +42,9 @@ interface ModernAdminLayoutProps {
   children: React.ReactNode;
   activeSection: string;
   onSectionChange: (section: string) => void;
-  user: any;
+  user: { name: string; email: string; role?: string };
   onLogout: () => void;
-  stats?: any;
+  stats?: Record<string, unknown>;
 }
 
 export function ModernAdminLayout({ 

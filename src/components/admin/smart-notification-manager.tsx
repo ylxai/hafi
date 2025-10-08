@@ -27,11 +27,7 @@ export function SmartNotificationManager({
 
   const {
     triggerStatusChange,
-    triggerAutoStatus,
-    showSuccess,
-    showError,
-    showWarning,
-    showInfo
+    triggerAutoStatus
   } = useStatusNotifications(events);
 
   // Enhanced toast management
@@ -65,7 +61,7 @@ export function SmartNotificationManager({
       audio.play().catch(() => {
         // Ignore audio play errors (user interaction required)
       });
-    } catch (error) {
+    } catch {
       // Ignore audio errors
     }
   };

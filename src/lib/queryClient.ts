@@ -1,6 +1,6 @@
 // Removed unused ApiRequestOptions interface
 
-export async function apiRequest(method: string, url: string, data?: FormData | Record<string, any>) {
+export async function apiRequest(method: string, url: string, data?: FormData | Record<string, unknown>) {
   const headers: HeadersInit = {};
   
   // Create AbortController for timeout handling

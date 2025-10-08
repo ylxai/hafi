@@ -157,7 +157,7 @@ export function isClipboardSupported(): boolean {
 export async function copyWithToast(
   text: string,
   type: string,
-  toast: (options: any) => void,
+  toast: (options: { title: string; description: string; variant?: string }) => void,
   options: ClipboardOptions = {}
 ): Promise<void> {
   const success = await copyToClipboard(text, options);

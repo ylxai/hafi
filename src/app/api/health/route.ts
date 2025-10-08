@@ -3,9 +3,9 @@
  * GET /api/health
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { corsResponse, corsErrorResponse, handleOptions } from '@/lib/cors';
+import { corsResponse, handleOptions } from '@/lib/cors';
 
 // Handle OPTIONS preflight requests
 export async function OPTIONS(request: NextRequest) {
@@ -83,7 +83,7 @@ export async function GET(request: NextRequest) {
       });
 
       // Test database connection
-      const { data, error } = await supabaseAdmin
+      const { error } = await supabaseAdmin
         .from('admin_users')
         .select('id')
         .limit(1);

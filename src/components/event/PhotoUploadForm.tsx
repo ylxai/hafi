@@ -49,7 +49,7 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
 
       // Mobile optimization: Add connection quality detection
       if (isMobile) {
-        const connection = (navigator as any).connection;
+        const connection = (navigator as never).connection;
         if (connection) {
           formData.append('connectionType', connection.effectiveType || 'unknown');
           formData.append('downlink', connection.downlink?.toString() || '0');

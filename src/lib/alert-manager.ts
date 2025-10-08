@@ -9,7 +9,7 @@ export interface Alert {
   category: 'system' | 'performance' | 'security' | 'business' | 'user';
   source: string;
   timestamp: Date;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   resolved?: boolean;
   resolvedAt?: Date;
   resolvedBy?: string;
@@ -40,7 +40,7 @@ export type AlertChannelType = 'slack' | 'email' | 'sms' | 'webhook' | 'push' | 
 
 export interface AlertChannel {
   type: AlertChannelType;
-  config: Record<string, any>;
+  config: Record<string, unknown>;
   enabled: boolean;
 }
 

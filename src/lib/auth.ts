@@ -101,7 +101,7 @@ export function verifyToken(token: string): { userId: number; username: string }
   }
   
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, JWT_SECRET) as { userId: number; username: string; iat?: number; exp?: number };
     return { userId: decoded.userId, username: decoded.username };
   } catch (error) {
     console.error('Token verification failed:', error);
@@ -327,7 +327,7 @@ export async function logActivity(
   action: string,
   resource?: string,
   resourceId?: string,
-  details?: any,
+  details?: Record<string, unknown>,
   ipAddress?: string,
   userAgent?: string
 ): Promise<void> {

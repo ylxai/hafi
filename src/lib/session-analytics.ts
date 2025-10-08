@@ -24,7 +24,7 @@ export interface SessionEvent {
   ip_address: string;
   user_agent: string;
   timestamp: Date;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export class SessionAnalytics {

@@ -88,7 +88,7 @@ export default function ContactSection() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
           {/* Contact Methods */}
-          <div ref={cardsRef as any}>
+          <div ref={cardsRef as React.RefObject<HTMLDivElement>}>
             
             {contactInfo.map((contact, index) => (
               <div 

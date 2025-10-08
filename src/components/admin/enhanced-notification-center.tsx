@@ -13,11 +13,6 @@ import {
   Info, 
   CheckCircle,
   XCircle,
-  Clock,
-  Archive,
-  Play,
-  Pause,
-  Settings,
   Trash2,
   Eye,
   EyeOff
@@ -50,8 +45,7 @@ interface EnhancedNotificationCenterProps {
 }
 
 export function EnhancedNotificationCenter({ 
-  events, 
-  onRefresh 
+  events 
 }: EnhancedNotificationCenterProps) {
   const { toast } = useToast();
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
@@ -186,9 +180,7 @@ export function EnhancedNotificationCenter({
     });
 
     // System notifications
-    const totalEvents = events.length;
     const activeEvents = events.filter(e => e.status === 'active').length;
-    const completedEvents = events.filter(e => e.status === 'completed').length;
 
     if (activeEvents > 5) {
       newNotifications.push({

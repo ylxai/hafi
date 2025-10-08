@@ -1,2 +1,0 @@
-[dotenv@17.2.2] injecting env (0) from .env.production -- tip: 🛠️  run anywhere with `dotenvx run -- yourcommand`
-🚀 Production mode: Loading .env.production

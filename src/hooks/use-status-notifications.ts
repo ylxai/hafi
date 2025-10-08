@@ -15,13 +15,13 @@ interface StatusChangeEvent {
 
 interface AutoStatusEvent {
   type: 'health-check' | 'auto-complete' | 'auto-activate' | 'archive-suggestion';
-  result: any;
+  result: { autoComplete?: { processed: number }; autoActivate?: { processed: number }; archiveSuggestions?: Array<unknown> };
   timestamp: string;
 }
 
 export function useStatusNotifications(events: Event[]) {
   const { toast } = useToast();
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const [notifications, setNotifications] = useState<Array<{ id: string; title: string; message: string; type: string; timestamp: string }>>([]);
   const [lastEventCount, setLastEventCount] = useState(events.length);
 
   // Listen for status change events
@@ -140,7 +140,7 @@ export function useStatusNotifications(events: Event[]) {
   }, []);
 
   // Trigger auto status notification
-  const triggerAutoStatus = useCallback((type: string, result: any) => {
+  const triggerAutoStatus = useCallback((type: string, result: { autoComplete?: { processed: number }; autoActivate?: { processed: number }; archiveSuggestions?: Array<unknown> }) => {
     const event = new CustomEvent('auto-status-completed', {
       detail: {
         type,

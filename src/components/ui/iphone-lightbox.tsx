@@ -11,7 +11,7 @@ interface Photo {
   id: string;
   url: string;
   original_name: string;
-  optimized_images?: any;
+  optimized_images?: { thumbnail: string; medium: string; large: string };
 }
 
 interface IPhoneLightboxProps {

@@ -43,7 +43,7 @@ export function useMobileErrorHandler(options: MobileErrorHandlerOptions = {}) {
   });
 
   const retryTimeoutRef = useRef<NodeJS.Timeout>();
-  const offlineQueueRef = useRef<(() => Promise<any>)[]>([]);
+  const offlineQueueRef = useRef<(() => Promise<unknown>)[]>([]);
 
   // Network status detection
   useEffect(() => {
@@ -109,7 +109,7 @@ export function useMobileErrorHandler(options: MobileErrorHandlerOptions = {}) {
   // Enhanced error handler with mobile-specific features
   const handleError = useCallback(async (
     error: Error | unknown,
-    retryFunction?: () => Promise<any>,
+    retryFunction?: () => Promise<unknown>,
     context?: string
   ) => {
     const errorObj = error instanceof Error ? error : new Error(String(error));
@@ -165,7 +165,7 @@ export function useMobileErrorHandler(options: MobileErrorHandlerOptions = {}) {
 
   // Retry mechanism with exponential backoff
   const attemptRetry = useCallback(async (
-    retryFunction: () => Promise<any>,
+    retryFunction: () => Promise<unknown>,
     context?: string
   ) => {
     const currentRetryCount = errorState.retryCount + 1;

@@ -14,7 +14,6 @@ import {
   Download, 
   Move, 
   RefreshCw,
-  Filter,
   FileText,
   Image,
   Archive
@@ -51,17 +50,16 @@ export function FileManager({ className = '' }: FileManagerProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'images' | 'documents' | 'archives'>('all');
   const [isLoading, setIsLoading] = useState(false);
-  const [currentPath, setCurrentPath] = useState('/');
   const [showMoveDialog, setShowMoveDialog] = useState(false);
   const [moveTargetFile, setMoveTargetFile] = useState<string | null>(null);
   const [availableAlbums, setAvailableAlbums] = useState<string[]>([]);
-  const [availableEvents, setAvailableEvents] = useState<any[]>([]);
+  const [availableEvents, setAvailableEvents] = useState<Array<Record<string, unknown>>>([]);
 
   // Load files on mount
   useEffect(() => {
     loadFiles();
     loadMoveOptions();
-  }, [currentPath]);
+  }, []);
 
   // Load move options (albums and events)
   const loadMoveOptions = async () => {
@@ -361,7 +359,7 @@ export function FileManager({ className = '' }: FileManagerProps) {
           </div>
           <select
             value={filterType}
-            onChange={(e) => setFilterType(e.target.value as any)}
+            onChange={(e) => setFilterType(e.target.value as 'all' | 'images' | 'documents' | 'archives')}
             className="px-3 py-2 border rounded-md bg-white"
           >
             <option value="all">All Files</option>
@@ -506,7 +504,7 @@ interface MoveFileDialogProps {
   onClose: () => void;
   onSubmit: (targetAlbum: string, targetEvent?: string) => void;
   availableAlbums: string[];
-  availableEvents: any[];
+  availableEvents: Array<Record<string, unknown>>;
   currentFile: FileItem | null | undefined;
 }
 

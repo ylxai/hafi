@@ -94,7 +94,7 @@ export default function UploadErrorBoundary({ children, onRetry, albumName }: Up
     <BaseErrorBoundary
       fallback={<UploadErrorFallback onRetry={onRetry} albumName={albumName} />}
       onError={handleError}
-      resetKeys={[albumName as any]}
+      resetKeys={[albumName]}
     >
       {children}
     </BaseErrorBoundary>

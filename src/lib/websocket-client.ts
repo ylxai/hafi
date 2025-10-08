@@ -7,7 +7,7 @@ import { toast } from '@/components/ui/toast-notification';
 
 export interface WebSocketMessage {
   type: string;
-  payload: any;
+  payload: Record<string, unknown>;
   timestamp: string;
   id?: string;
 }
@@ -17,7 +17,7 @@ export interface NotificationPayload {
   title: string;
   message: string;
   priority: 'low' | 'medium' | 'high' | 'critical';
-  data?: any;
+  data?: Record<string, unknown>;
   showToast?: boolean;
   persistent?: boolean;
 }
@@ -29,7 +29,7 @@ class WebSocketClient {
   private reconnectDelay = 1000; // Start with 1 second
   private heartbeatInterval: NodeJS.Timeout | null = null;
   private isConnecting = false;
-  private listeners: Map<string, Function[]> = new Map();
+  private listeners: Map<string, Array<(data: unknown) => void>> = new Map();
   private messageQueue: WebSocketMessage[] = [];
 
   constructor(private url: string = '') {
@@ -162,7 +162,7 @@ class WebSocketClient {
    * Handle notification messages
    */
   private handleNotification(payload: NotificationPayload): void {
-    const { type, title, message, priority, showToast = true, persistent = false, data = {} } = payload;
+    const { type, title, message, priority, showToast = true, persistent = false } = payload;
 
     // Show toast notification if enabled
     if (showToast) {
@@ -209,8 +209,8 @@ class WebSocketClient {
   /**
    * Handle upload progress updates
    */
-  private handleUploadProgress(payload: any): void {
-    const { fileName, progress, total, status } = payload;
+  private handleUploadProgress(payload: { fileName: string; progress: number; total: number; status: string }): void {
+    const { fileName, status } = payload;
     
     if (status === 'completed') {
       toast.success('Upload Complete', `${fileName} uploaded successfully`);
@@ -222,7 +222,7 @@ class WebSocketClient {
   /**
    * Handle camera status updates
    */
-  private handleCameraStatus(payload: any): void {
+  private handleCameraStatus(payload: { status: string; cameraModel?: string; message?: string }): void {
     const { status, cameraModel, message } = payload;
     
     if (status === 'connected') {
@@ -235,7 +235,7 @@ class WebSocketClient {
   /**
    * Handle system status updates
    */
-  private handleSystemStatus(payload: any): void {
+  private handleSystemStatus(payload: { status: string; message: string; data?: { percentage?: number } }): void {
     const { status, message, data } = payload;
     
     if (status === 'storage_warning') {
@@ -248,7 +248,7 @@ class WebSocketClient {
   /**
    * Send message to server
    */
-  public send(type: string, payload: any): void {
+  public send(type: string, payload: Record<string, unknown>): void {
     const message: WebSocketMessage = {
       type,
       payload,
@@ -322,7 +322,7 @@ class WebSocketClient {
   /**
    * Add event listener
    */
-  public on(event: string, callback: Function): void {
+  public on(event: string, callback: (data: unknown) => void): void {
     if (!this.listeners.has(event)) {
       this.listeners.set(event, []);
     }
@@ -332,7 +332,7 @@ class WebSocketClient {
   /**
    * Remove event listener
    */
-  public off(event: string, callback: Function): void {
+  public off(event: string, callback: (data: unknown) => void): void {
     const listeners = this.listeners.get(event);
     if (listeners) {
       const index = listeners.indexOf(callback);
@@ -345,7 +345,7 @@ class WebSocketClient {
   /**
    * Emit event to listeners
    */
-  private emit(event: string, data: any): void {
+  private emit(event: string, data: unknown): void {
     const listeners = this.listeners.get(event);
     if (listeners) {
       listeners.forEach(callback => {
@@ -364,7 +364,7 @@ class WebSocketClient {
   private playNotificationSound(): void {
     try {
       // Create audio context for notification sound
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const audioContext = new (window.AudioContext || (window as never).webkitAudioContext)();
       const oscillator = audioContext.createOscillator();
       const gainNode = audioContext.createGain();
 

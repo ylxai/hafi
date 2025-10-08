@@ -54,7 +54,7 @@ export default function EventList({
 }: EventListProps) {
   const { toast } = useToast();
   const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
-  const [backupStatuses, setBackupStatuses] = useState<Record<string, any>>({});
+  const [backupStatuses, setBackupStatuses] = useState<Record<string, BackupResult>>({});
 
   const copyToClipboard = async (text: string, type: string) => {
     await copyWithToast(text, type, toast);

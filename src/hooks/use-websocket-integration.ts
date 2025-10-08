@@ -10,7 +10,7 @@ import { adaptivePollingManager } from '@/lib/enhanced-polling-config';
 // Define WebSocket message interfaces
 interface WebSocketMessage {
   type: string;
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
   timestamp: string;
   room?: string;
 }
@@ -304,7 +304,7 @@ export function useWebSocketIntegration(options: WebSocketIntegrationOptions) {
   }, []);
 
   // Send message
-  const sendMessage = useCallback((type: string, payload: Record<string, any>, room?: string) => {
+  const sendMessage = useCallback((type: string, payload: Record<string, unknown>, room?: string) => {
     if (state.isConnected) {
       socketClient.current.send(type, payload, room);
     } else {

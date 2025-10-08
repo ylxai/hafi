@@ -12,19 +12,11 @@ import {
   Calendar, 
   Camera, 
   MessageSquare, 
-  TrendingUp,
   Users,
-  Activity,
   Plus,
-  Edit,
-  QrCode,
   Trash,
-  Play,
-  Pause,
-  CheckCircle,
   Image,
-  Monitor,
-  Settings
+  Monitor
 } from "lucide-react";
 import { ResponsiveGrid, MobileCard } from "./responsive-grid";
 import { MobileDataTable } from "./mobile-data-table";
@@ -293,7 +285,7 @@ export function MediaHomepageSection({
   onDelete,
   onPhotoClick 
 }: {
-  homepagePhotos?: any[];
+  homepagePhotos?: Array<{ id: string; url: string; original_name?: string }>;
   isLoading?: boolean;
   onUpload?: (files: FileList) => void;
   onDelete?: (photoId: string) => void;

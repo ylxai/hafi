@@ -9,7 +9,7 @@ export interface HealthCheck {
   message: string;
   responseTime?: number;
   lastChecked: Date;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface SystemMetrics {

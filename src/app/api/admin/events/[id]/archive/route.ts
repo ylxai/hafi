@@ -24,7 +24,7 @@ export async function POST(
     console.log(`🗄️ Starting archive process for event: ${eventId} with backup: ${backupId}`);
     
     // Import EventStorageManager
-    const EventStorageManager = require('@/lib/event-storage-manager');
+    const { EventStorageManager } = await import('@/lib/event-storage-manager');
     const eventStorageManager = new EventStorageManager();
     
     // Archive the event
@@ -102,7 +102,7 @@ export async function DELETE(
     
     // Unarchive the event (remove archive status)
     const { database } = await import('@/lib/database');
-    const updatedEvent = await database.updateEvent(eventId, {
+    await database.updateEvent(eventId, {
       is_archived: false,
       archived_at: undefined
       // Keep backup_id and google_drive_backup_url for reference

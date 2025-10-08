@@ -18,7 +18,7 @@ interface NotificationOptions {
 const hasExistingNotificationSystem = () => {
   try {
     return typeof window !== 'undefined' && 
-           (window as any).__notificationSystemActive;
+           (window as never).__notificationSystemActive;
   } catch {
     return false;
   }
@@ -27,7 +27,7 @@ const hasExistingNotificationSystem = () => {
 // Mark this notification system as active
 const markNotificationSystemActive = () => {
   if (typeof window !== 'undefined') {
-    (window as any).__notificationSystemActive = true;
+    (window as never).__notificationSystemActive = true;
   }
 };
 
@@ -93,7 +93,7 @@ export function useUnifiedNotifications() {
   // Check if running in SocketIO context
   const isSocketIOContext = React.useMemo(() => {
     return typeof window !== 'undefined' && 
-           ((window as any).__socketIOActive || (window as any).io);
+           ((window as never).__socketIOActive || (window as never).io);
   }, []);
 
   const showNotification = React.useCallback((

@@ -1,5 +1,5 @@
 // Event Access Control Middleware
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { database } from '@/lib/database';
 
 export async function eventAccessControl(
@@ -18,8 +18,6 @@ export async function eventAccessControl(
     }
 
     const status = event.status || 'active';
-    const eventDate = new Date(event.date);
-    const now = new Date();
 
     switch (status) {
       case 'draft':

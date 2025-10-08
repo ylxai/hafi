@@ -8,7 +8,7 @@ import { toast } from '@/components/ui/toast-notification';
 
 export interface SocketIOMessage {
   type: string;
-  payload: any;
+  payload: Record<string, unknown>;
   timestamp: string;
   id?: string;
   room?: string;
@@ -19,7 +19,7 @@ export interface NotificationPayload {
   title: string;
   message: string;
   priority: 'low' | 'medium' | 'high' | 'critical';
-  data?: any;
+  data?: Record<string, unknown>;
   showToast?: boolean;
   persistent?: boolean;
 }
@@ -37,7 +37,7 @@ class SocketIOClient {
   private reconnectAttempts = 0;
   private maxReconnectAttempts = 10;
   private isConnecting = false;
-  private listeners: Map<string, Function[]> = new Map();
+  private listeners: Map<string, Array<(data: unknown) => void>> = new Map();
   private messageQueue: SocketIOMessage[] = [];
   private subscribedRooms: Set<string> = new Set();
   private connectionInfo: ConnectionInfo | null = null;
@@ -64,7 +64,7 @@ class SocketIOClient {
       
       // Detect network type for mobile optimization
       if ('connection' in navigator) {
-        const connection = (navigator as any).connection;
+        const connection = (navigator as never).connection;
         this.networkType = connection?.effectiveType || 'unknown';
       }
     }
@@ -87,7 +87,7 @@ class SocketIOClient {
 
       // Mobile network change detection
       if ('connection' in navigator) {
-        const connection = (navigator as any).connection;
+        const connection = (navigator as never).connection;
         connection?.addEventListener('change', () => {
           const newType = connection.effectiveType;
           if (newType !== this.networkType) {
@@ -306,7 +306,7 @@ class SocketIOClient {
     });
 
     // Transport upgrade
-    this.socket.io.on('upgrade' as any, (transport: { name: string }) => {
+    this.socket.io.on('upgrade' as never, (transport: { name: string }) => {
       console.log(`🔄 Transport upgraded to: ${transport.name}`);
       this.emit('transport-upgrade', { transport: transport.name });
     });
@@ -391,7 +391,7 @@ class SocketIOClient {
   /**
    * Handle incoming messages
    */
-  private handleMessage(type: string, payload: Record<string, any>): void {
+  private handleMessage(type: string, payload: Record<string, unknown>): void {
     console.log(`📨 Socket.IO message received: ${type}`, payload);
     
     // Emit to listeners
@@ -452,7 +452,7 @@ class SocketIOClient {
    * Handle upload progress updates
    */
   private handleUploadProgress(payload: UploadProgressData): void {
-    const { fileName, progress, total, status } = payload;
+    const { fileName, status } = payload;
     
     if (status === 'completed') {
       toast.success('Upload Complete', `${fileName} uploaded successfully`);
@@ -532,7 +532,7 @@ class SocketIOClient {
   /**
    * Send message to server
    */
-  public send(type: string, payload: Record<string, any>, room?: string): void {
+  public send(type: string, payload: Record<string, unknown>, room?: string): void {
     const message: SocketIOMessage = {
       type,
       payload,
@@ -622,7 +622,7 @@ class SocketIOClient {
   /**
    * Add event listener
    */
-  public on(event: string, callback: Function): void {
+  public on(event: string, callback: (data: unknown) => void): void {
     if (!this.listeners.has(event)) {
       this.listeners.set(event, []);
     }
@@ -632,7 +632,7 @@ class SocketIOClient {
   /**
    * Remove event listener
    */
-  public off(event: string, callback: Function): void {
+  public off(event: string, callback: (data: unknown) => void): void {
     const listeners = this.listeners.get(event);
     if (listeners) {
       const index = listeners.indexOf(callback);
@@ -645,7 +645,7 @@ class SocketIOClient {
   /**
    * Emit event to listeners
    */
-  private emit(event: string, data: Record<string, any>): void {
+  private emit(event: string, data: unknown): void {
     const listeners = this.listeners.get(event);
     if (listeners) {
       listeners.forEach(callback => {
@@ -664,7 +664,7 @@ class SocketIOClient {
   private playNotificationSound(): void {
     try {
       // Create audio context for notification sound
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const audioContext = new (window.AudioContext || (window as never).webkitAudioContext)();
       const oscillator = audioContext.createOscillator();
       const gainNode = audioContext.createGain();
 

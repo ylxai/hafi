@@ -99,7 +99,7 @@ export class StatusNotificationManager {
     };
   }
 
-  static getAutoStatusNotifications(healthCheckResult: any): StatusNotification[] {
+  static getAutoStatusNotifications(healthCheckResult: { autoComplete: { processed: number }; autoActivate: { processed: number }; archiveSuggestions: Array<unknown> }): StatusNotification[] {
     const notifications: StatusNotification[] = [];
 
     // Auto-completed events

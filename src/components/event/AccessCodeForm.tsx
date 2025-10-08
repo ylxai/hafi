@@ -10,7 +10,7 @@ import { UseMutationResult } from "@tanstack/react-query";
 
 interface AccessCodeFormProps {
   selectedAlbum: string;
-  verifyCodeMutation: UseMutationResult<any, Error, string, unknown>;
+  verifyCodeMutation: UseMutationResult<{ success: boolean; message?: string }, Error, string, unknown>;
 }
 
 export default function AccessCodeForm({ selectedAlbum, verifyCodeMutation }: AccessCodeFormProps) {

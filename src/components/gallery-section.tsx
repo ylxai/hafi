@@ -86,7 +86,7 @@ export default function GallerySection({ photos }: GallerySectionProps) {
             
             {/* Modern Responsive Grid Gallery */}
             <div
-              ref={photosContainerRef as any}
+              ref={photosContainerRef as React.RefObject<HTMLDivElement>}
               className="modern-grid-gallery grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4 bg-gray-50 p-3 md:p-4 rounded-lg"
             >
               {photos.map((photo, index) => {
