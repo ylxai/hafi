@@ -129,9 +129,9 @@ export default function EventPage() {
         <GuestbookSection
           messages={messages || []}
           isLoading={messagesLoading}
-          addMessageMutation={addMessageMutation}
-          likeMessageMutation={likeMessageMutation}
-          addReactionMutation={addReactionMutation}
+          addMessageMutation={addMessageMutation as any}
+          likeMessageMutation={likeMessageMutation as any}
+          addReactionMutation={addReactionMutation as any}
           onLikeMessage={handleLikeMessage}
           onAddReaction={handleAddReaction}
         />

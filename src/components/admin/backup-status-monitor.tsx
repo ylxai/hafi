@@ -208,7 +208,7 @@ export function BackupStatusMonitor() {
       }
     } catch (error) {
       console.error('Failed to cleanup old backups:', error);
-      setError(`Cleanup failed: ${error.message}`);
+      setError(`Cleanup failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 

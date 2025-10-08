@@ -16,5 +16,25 @@
     "accessibility": {
       "screenReader": false
     }
+  },
+  "mcpServers": {
+    "context7": {
+      "httpUrl": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "ctx7sk-d57a2e96-cba8-494d-b0b9-09d2a7149f7f",
+        "Accept": "application/json, text/event-stream"
+      }
+    },
+    "supabase": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@supabase/mcp-server-supabase@latest",
+        "--project-ref=azspktldiblhrwebzmwq"
+      ],
+      "env": {
+        "SUPABASE_ACCESS_TOKEN": "sbp_9913cf476e9398d5e0a20d45e2f0930799ebd563"
+      }
+    }
   }
 }

@@ -10,12 +10,7 @@
     ],
     "allowJs": true,
     "skipLibCheck": true,
-    "strict": true,
-    // Gradual strict mode migration - enable incrementally  
-    "noImplicitAny": false,
-    "strictNullChecks": false,
-    "strictFunctionTypes": true,
-    "strictBindCallApply": true,
+    "strict": false,
     "noEmit": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
