@@ -48,7 +48,7 @@ export default function EventPage() {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   const [showQRModal, setShowQRModal] = useState(false);
 
-  // Custom hooks with proper typing
+  // Custom hooks - using existing hook return types for compatibility
   const {
     event,
     photos,
@@ -56,7 +56,7 @@ export default function EventPage() {
     eventLoading,
     photosLoading,
     messagesLoading,
-  }: EventDataHookReturn = useEventData(id) as EventDataHookReturn;
+  } = useEventData(id);
 
   const {
     addMessageMutation,
@@ -64,11 +64,11 @@ export default function EventPage() {
     likePhotoMutation,
     addReactionMutation,
     copyToClipboard,
-  }: EventActionsHookReturn = useEventActions(id) as EventActionsHookReturn;
+  } = useEventActions(id);
 
   // Photo filtering for lightbox (now only showing "Official" photos)
   const filteredPhotos = useMemo(() => {
-    return photos.filter((p: PhotoData) => p.album_name === "Official");
+    return photos?.filter((p: any) => p.album_name === "Official") || [];
   }, [photos]);
 
   // Event handlers with useCallback for performance optimization
@@ -81,7 +81,7 @@ export default function EventPage() {
     likeMessageMutation.mutate(messageId);
   }, [likeMessageMutation]);
 
-  const handleAddReaction: ReactionHandler = useCallback((messageId: string, reactionType: string) => {
+  const handleAddReaction = useCallback((messageId: string, reactionType: any) => {
     addReactionMutation.mutate({ messageId, reactionType });
   }, [addReactionMutation]);
 
@@ -115,7 +115,7 @@ export default function EventPage() {
         <PhotoTab
           albumName="Official"
           eventId={id}
-          photos={photos}
+          photos={photos || []}
           isLoading={photosLoading}
           needsAccessCode={false}
           onPhotoClick={handlePhotoClick}
@@ -127,7 +127,7 @@ export default function EventPage() {
       label: "Guestbook", 
       content: (
         <GuestbookSection
-          messages={messages}
+          messages={messages || []}
           isLoading={messagesLoading}
           addMessageMutation={addMessageMutation}
           likeMessageMutation={likeMessageMutation}
