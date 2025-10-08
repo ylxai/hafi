@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 import LoadingSpinner from "@/components/ui/loading-spinner";
 import PhotoLightbox from "@/components/photo-lightbox";
-import { EventPageSkeleton, EventHeaderSkeleton, AccessCodeSkeleton } from "@/components/ui/enhanced-skeleton";
+import { EventPageSkeleton } from "@/components/ui/enhanced-skeleton";
 
 // Custom hooks
 import { useEventData } from "@/hooks/use-event-data";
@@ -15,7 +15,6 @@ import { generateEventUrl } from "@/lib/app-config";
 
 // Event components
 import EventHeader from "@/components/event/EventHeader";
-import AccessCodeForm from "@/components/event/AccessCodeForm";
 import PhotoTab from "@/components/event/PhotoTab";
 import GuestbookSection from "@/components/event/GuestbookSection";
 import QRCodeModal from "@/components/event/QRCodeModal";
@@ -30,8 +29,7 @@ export default function EventPage() {
   
 
   // State management
-  const [isCodeVerified, setIsCodeVerified] = useState(false);
-  const [selectedAlbum, setSelectedAlbum] = useState("Official");
+  const [selectedTab, setSelectedTab] = useState("Photos");
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   const [showQRModal, setShowQRModal] = useState(false);
@@ -44,7 +42,6 @@ export default function EventPage() {
     eventLoading,
     photosLoading,
     messagesLoading,
-    verifyCodeMutation,
   } = useEventData(id) as any;
 
   const {
@@ -55,10 +52,10 @@ export default function EventPage() {
     copyToClipboard,
   } = useEventActions(id) as any;
 
-  // Enhanced photo filtering and sorting
+  // Photo filtering for lightbox (now only showing "Official" photos)
   const filteredPhotos = useMemo(() => {
-    return photos.filter(p => p.album_name === selectedAlbum);
-  }, [photos, selectedAlbum]);
+    return photos.filter(p => p.album_name === "Official");
+  }, [photos]);
 
   // Event handlers
   const handlePhotoClick = (photoIndexInAlbum: number) => {
@@ -94,17 +91,7 @@ export default function EventPage() {
     setShowQRModal(true);
   };
 
-  // Update verification success handler  
-  const enhancedVerifyCodeMutation = useMemo(() => ({
-    ...verifyCodeMutation,
-    mutate: (code: string) => {
-      verifyCodeMutation.mutate(code, {
-        onSuccess: () => {
-          setIsCodeVerified(true);
-        }
-      });
-    }
-  }), [verifyCodeMutation]);
+  // Removed access code verification since we no longer need it
 
   // Loading state with skeleton
   if (eventLoading) {
@@ -123,7 +110,7 @@ export default function EventPage() {
     );
   }
 
-  const needsAccessCode = (selectedAlbum === "Tamu" || selectedAlbum === "Bridesmaid") && !isCodeVerified;
+  // Removed access code logic since we only have Photos and Guestbook now
 
   return (
     <EventErrorBoundary eventId={id}>
@@ -136,47 +123,40 @@ export default function EventPage() {
         />
 
         <div className="mobile-container mobile-spacing">
-          {/* Access Code Form */}
-          {needsAccessCode && (
-            <AccessCodeForm
-              selectedAlbum={selectedAlbum}
-              verifyCodeMutation={enhancedVerifyCodeMutation}
-            />
-          )}
-
-          {/* Main Tabs */}
-          <Tabs value={selectedAlbum} onValueChange={setSelectedAlbum} className="w-full">
+          {/* Main Tabs - Simplified to Photos and Guestbook only */}
+          <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
             <div className={isMobile ? 'mobile-tabs-container' : ''}>
               <TabsList className={`${
                 isMobile 
-                  ? 'mobile-tabs-list grid grid-cols-4 h-auto p-1' 
-                  : 'grid w-full grid-cols-4'
+                  ? 'mobile-tabs-list grid grid-cols-2 h-auto p-1' 
+                  : 'grid w-full grid-cols-2'
               }`}>
-                {['Official', 'Tamu', 'Bridesmaid', 'Guestbook'].map((tab) => (
-                  <TabsTrigger 
-                    key={tab}
-                    value={tab} 
-                    className={isMobile ? 'mobile-tab text-xs py-3' : ''}
-                  >
-                    {tab}
-                  </TabsTrigger>
-                ))}
+                <TabsTrigger 
+                  value="Photos" 
+                  className={isMobile ? 'mobile-tab text-xs py-3' : ''}
+                >
+                  Photos
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="Guestbook" 
+                  className={isMobile ? 'mobile-tab text-xs py-3' : ''}
+                >
+                  Guestbook
+                </TabsTrigger>
               </TabsList>
             </div>
 
-            {/* Photo Tabs */}
-            {["Official", "Tamu", "Bridesmaid"].map((album) => (
-              <TabsContent key={album} value={album}>
-                <PhotoTab
-                  albumName={album}
-                  eventId={id}
-                  photos={photos}
-                  isLoading={photosLoading}
-                  needsAccessCode={needsAccessCode}
-                  onPhotoClick={handlePhotoClick}
-                />
-              </TabsContent>
-            ))}
+            {/* Photos Tab */}
+            <TabsContent value="Photos">
+              <PhotoTab
+                albumName="Official"
+                eventId={id}
+                photos={photos}
+                isLoading={photosLoading}
+                needsAccessCode={false}
+                onPhotoClick={handlePhotoClick}
+              />
+            </TabsContent>
 
             {/* Guestbook Tab */}
             <TabsContent value="Guestbook">
