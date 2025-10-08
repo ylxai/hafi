@@ -1,11 +1,10 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
-// Safe environment variable access with fallbacks
+// Safe environment variable access with proper error handling
 const getSupabaseUrl = () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!url) {
-    console.warn('NEXT_PUBLIC_SUPABASE_URL not found, using fallback');
-    return 'https://azspktldiblhrwebzmwq.supabase.co'; // Fallback
+    throw new Error('NEXT_PUBLIC_SUPABASE_URL environment variable is required');
   }
   return url;
 };
@@ -47,8 +46,8 @@ export const supabaseAdmin = createSupabaseClient(
 // Export createClient function for API routes
 export function createClient() {
   return createSupabaseClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    getSupabaseUrl(),
+    getSupabaseServiceKey(),
     {
       auth: {
         autoRefreshToken: false,
