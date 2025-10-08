@@ -4,7 +4,6 @@ import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
-import LoadingSpinner from "@/components/ui/loading-spinner";
 import PhotoLightbox from "@/components/photo-lightbox";
 import { EventPageSkeleton } from "@/components/ui/enhanced-skeleton";
 
@@ -76,7 +75,8 @@ export default function EventPage() {
   };
 
   const handleDeletePhoto = (photoId: string) => {
-    console.log('Delete photo:', photoId);
+    // TODO: Implement delete functionality if needed
+    console.warn('Delete photo not implemented:', photoId);
   };
 
   const handleShare = () => {
@@ -91,7 +91,6 @@ export default function EventPage() {
     setShowQRModal(true);
   };
 
-  // Removed access code verification since we no longer need it
 
   // Loading state with skeleton
   if (eventLoading) {
@@ -110,7 +109,6 @@ export default function EventPage() {
     );
   }
 
-  // Removed access code logic since we only have Photos and Guestbook now
 
   return (
     <EventErrorBoundary eventId={id}>
@@ -180,7 +178,7 @@ export default function EventPage() {
               onClose={() => setIsLightboxOpen(false)}
               onDelete={handleDeletePhoto}
               onLike={handleLikePhoto}
-              onUnlike={() => {}}
+              onUnlike={handleLikePhoto}
             />
           )}
 
