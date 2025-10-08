@@ -77,7 +77,7 @@ function LoginForm() {
   const [success, setSuccess] = useState('');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   
-  const router = useRouter();
+  const _router = useRouter(); // Prefix with underscore to indicate intentionally unused
   const searchParams = useSearchParams();
 
   // Clear error when user starts typing

@@ -26,7 +26,6 @@ import {
   TrendingUp,
   Users,
   Activity,
-  Monitor,
   Image,
   FolderOpen,
   Trash,
@@ -43,7 +42,7 @@ import EventForm from "@/components/admin/EventForm";
 import StatsCards from "@/components/admin/StatsCards";
 import { EventStatusSummary } from "@/components/admin/event-status-summary";
 import { AutoStatusManager } from "@/components/admin/auto-status-manager";
-import { SmartNotificationManager } from "@/components/admin/smart-notification-manager";
+// Removed unused import: SmartNotificationManager
 import NotificationManager from "@/components/admin/notification-manager";
 import NotificationBell from "@/components/ui/notification-bell";
 import { ToastProvider } from "@/components/ui/toast-notification";
@@ -105,7 +104,7 @@ export default function AdminDashboardGrouped() {
   
   // Appearance management states
   const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(false);
-  const [currentTheme, setCurrentTheme] = useState('');
+  const [_currentTheme, setCurrentTheme] = useState(''); // Prefixed unused variable
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   
   // Settings management states
@@ -136,7 +135,7 @@ export default function AdminDashboardGrouped() {
 
   // All hooks must be called before conditional returns
   // Fetch admin stats
-  const { data: stats, isLoading: statsLoading } = useQuery<Stats>({
+  const { data: stats, isLoading: _statsLoading } = useQuery<Stats>({
     queryKey: ['/api/admin/stats'],
     queryFn: async () => {
       const response = await apiRequest("GET", "/api/admin/stats");
