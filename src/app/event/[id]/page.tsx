@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoLightbox from "@/components/photo-lightbox";
@@ -21,11 +21,26 @@ import QRCodeModal from "@/components/event/QRCodeModal";
 // Error boundaries
 import { EventErrorBoundary } from "@/components/error";
 
+// Types
+import type { 
+  EventData, 
+  PhotoData, 
+  MessageData, 
+  EventDataHookReturn, 
+  EventActionsHookReturn,
+  PhotoClickHandler,
+  MessageLikeHandler,
+  PhotoLikeHandler,
+  PhotoDeleteHandler,
+  ShareHandler,
+  QRShowHandler,
+  ReactionHandler
+} from "@/types/event";
+
 export default function EventPage() {
   const params = useParams();
   const id = params?.id as string;
   const isMobile = useIsMobile();
-  
 
   // State management
   const [selectedTab, setSelectedTab] = useState("Photos");
@@ -33,7 +48,7 @@ export default function EventPage() {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   const [showQRModal, setShowQRModal] = useState(false);
 
-  // Custom hooks
+  // Custom hooks with proper typing
   const {
     event,
     photos,
@@ -41,7 +56,7 @@ export default function EventPage() {
     eventLoading,
     photosLoading,
     messagesLoading,
-  } = useEventData(id) as any;
+  }: EventDataHookReturn = useEventData(id) as EventDataHookReturn;
 
   const {
     addMessageMutation,
@@ -49,48 +64,92 @@ export default function EventPage() {
     likePhotoMutation,
     addReactionMutation,
     copyToClipboard,
-  } = useEventActions(id) as any;
+  }: EventActionsHookReturn = useEventActions(id) as EventActionsHookReturn;
 
   // Photo filtering for lightbox (now only showing "Official" photos)
   const filteredPhotos = useMemo(() => {
-    return photos.filter(p => p.album_name === "Official");
+    return photos.filter((p: PhotoData) => p.album_name === "Official");
   }, [photos]);
 
-  // Event handlers
-  const handlePhotoClick = (photoIndexInAlbum: number) => {
+  // Event handlers with useCallback for performance optimization
+  const handlePhotoClick: PhotoClickHandler = useCallback((photoIndexInAlbum: number) => {
     setSelectedPhotoIndex(photoIndexInAlbum);
     setIsLightboxOpen(true);
-  };
+  }, []);
 
-  const handleLikeMessage = (messageId: string) => {
+  const handleLikeMessage: MessageLikeHandler = useCallback((messageId: string) => {
     likeMessageMutation.mutate(messageId);
-  };
+  }, [likeMessageMutation]);
 
-  const handleAddReaction = (messageId: string, reactionType: any) => {
+  const handleAddReaction: ReactionHandler = useCallback((messageId: string, reactionType: string) => {
     addReactionMutation.mutate({ messageId, reactionType });
-  };
+  }, [addReactionMutation]);
 
-  const handleLikePhoto = (photoId: string) => {
+  const handleLikePhoto: PhotoLikeHandler = useCallback((photoId: string) => {
     likePhotoMutation.mutate(photoId);
-  };
+  }, [likePhotoMutation]);
 
-  const handleDeletePhoto = (photoId: string) => {
+  const handleDeletePhoto: PhotoDeleteHandler = useCallback((photoId: string) => {
     // TODO: Implement delete functionality if needed
     console.warn('Delete photo not implemented:', photoId);
-  };
+  }, []);
 
-  const handleShare = () => {
+  const handleShare: ShareHandler = useCallback(() => {
     if (event?.id && event?.access_code) {
       // Always generate fresh URL using correct base URL
       const shareableUrl = generateEventUrl(event.id, event.access_code);
       copyToClipboard(shareableUrl);
     }
-  };
+  }, [event?.id, event?.access_code, copyToClipboard]);
 
-  const handleShowQR = () => {
+  const handleShowQR: QRShowHandler = useCallback(() => {
     setShowQRModal(true);
-  };
+  }, []);
 
+  // Declarative tab configuration for cleaner code structure
+  const TABS_CONFIG = useMemo(() => [
+    {
+      value: "Photos",
+      label: "Photos",
+      content: (
+        <PhotoTab
+          albumName="Official"
+          eventId={id}
+          photos={photos}
+          isLoading={photosLoading}
+          needsAccessCode={false}
+          onPhotoClick={handlePhotoClick}
+        />
+      ),
+    },
+    {
+      value: "Guestbook",
+      label: "Guestbook", 
+      content: (
+        <GuestbookSection
+          messages={messages}
+          isLoading={messagesLoading}
+          addMessageMutation={addMessageMutation}
+          likeMessageMutation={likeMessageMutation}
+          addReactionMutation={addReactionMutation}
+          onLikeMessage={handleLikeMessage}
+          onAddReaction={handleAddReaction}
+        />
+      ),
+    },
+  ], [
+    id, 
+    photos, 
+    photosLoading, 
+    messages, 
+    messagesLoading, 
+    addMessageMutation, 
+    likeMessageMutation, 
+    addReactionMutation, 
+    handlePhotoClick, 
+    handleLikeMessage, 
+    handleAddReaction
+  ]);
 
   // Loading state with skeleton
   if (eventLoading) {
@@ -121,7 +180,7 @@ export default function EventPage() {
         />
 
         <div className="mobile-container mobile-spacing">
-          {/* Main Tabs - Simplified to Photos and Guestbook only */}
+          {/* Main Tabs - Declarative structure for better maintainability */}
           <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
             <div className={isMobile ? 'mobile-tabs-container' : ''}>
               <TabsList className={`${
@@ -129,45 +188,24 @@ export default function EventPage() {
                   ? 'mobile-tabs-list grid grid-cols-2 h-auto p-1' 
                   : 'grid w-full grid-cols-2'
               }`}>
-                <TabsTrigger 
-                  value="Photos" 
-                  className={isMobile ? 'mobile-tab text-xs py-3' : ''}
-                >
-                  Photos
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="Guestbook" 
-                  className={isMobile ? 'mobile-tab text-xs py-3' : ''}
-                >
-                  Guestbook
-                </TabsTrigger>
+                {TABS_CONFIG.map((tab) => (
+                  <TabsTrigger 
+                    key={tab.value}
+                    value={tab.value} 
+                    className={isMobile ? 'mobile-tab text-xs py-3' : ''}
+                  >
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
               </TabsList>
             </div>
 
-            {/* Photos Tab */}
-            <TabsContent value="Photos">
-              <PhotoTab
-                albumName="Official"
-                eventId={id}
-                photos={photos}
-                isLoading={photosLoading}
-                needsAccessCode={false}
-                onPhotoClick={handlePhotoClick}
-              />
-            </TabsContent>
-
-            {/* Guestbook Tab */}
-            <TabsContent value="Guestbook">
-              <GuestbookSection
-                messages={messages}
-                isLoading={messagesLoading}
-                addMessageMutation={addMessageMutation}
-                likeMessageMutation={likeMessageMutation}
-                addReactionMutation={addReactionMutation}
-                onLikeMessage={handleLikeMessage}
-                onAddReaction={handleAddReaction}
-              />
-            </TabsContent>
+            {/* Dynamic Tab Content */}
+            {TABS_CONFIG.map((tab) => (
+              <TabsContent key={tab.value} value={tab.value}>
+                {tab.content}
+              </TabsContent>
+            ))}
           </Tabs>
 
           {/* Photo Lightbox */}
