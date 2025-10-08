@@ -44,7 +44,7 @@
 - `clean-all-and-test.sh` - Complete cleanup and test
 - `fast-build-test.sh` - Fast build testing
 - `quick-test.sh` - Quick testing script
-- `setup-cloudflare-pages.js` - Cloudflare Pages setup
+- `setup-cloudflare-pages.js` - ⚠️ REMOVED (contained hardcoded credentials)
 - `setup-external-websocket.js` - External WebSocket setup
 - `start-*.js` - Various startup scripts
 - `test-*.sh` - Various testing scripts
