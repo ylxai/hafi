@@ -452,7 +452,7 @@ class HealthMonitor {
 
   // 🚨 Check for alert conditions
   private async checkForAlerts(performanceMetrics: PerformanceMetrics): Promise<void> {
-    const { metrics, overallStatus } = performanceMetrics;
+    const { metrics } = performanceMetrics;
 
     // System alerts
     if (metrics.cpu.usage > 90) {

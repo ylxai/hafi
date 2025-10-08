@@ -73,7 +73,6 @@ export const PRODUCTION_WS_CONFIG = {
 // Environment Detection
 export function getWebSocketConfig() {
   const isDevelopment = process.env.NODE_ENV === 'development';
-  const isProduction = process.env.NODE_ENV === 'production';
   
   if (isDevelopment) {
     return {

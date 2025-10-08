@@ -229,7 +229,7 @@ export class AdaptivePollingManager {
     });
   }
   
-  private getCallbackForComponent(componentId: string): (() => Promise<void> | void) | null {
+  private getCallbackForComponent(): (() => Promise<void> | void) | null {
     // This would need to be implemented based on your component architecture
     // For now, return null - components should re-register their callbacks
     return null;
@@ -239,7 +239,7 @@ export class AdaptivePollingManager {
    * Clean up all polling intervals
    */
   cleanup(): void {
-    this.activeIntervals.forEach((interval, componentId) => {
+    this.activeIntervals.forEach((interval) => {
       clearInterval(interval);
     });
     this.activeIntervals.clear();

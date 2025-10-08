@@ -1,8 +1,4 @@
-interface ApiRequestOptions {
-  method: string;
-  url: string;
-  data?: FormData | Record<string, any>;
-}
+// Removed unused ApiRequestOptions interface
 
 export async function apiRequest(method: string, url: string, data?: FormData | Record<string, any>) {
   const headers: HeadersInit = {};
