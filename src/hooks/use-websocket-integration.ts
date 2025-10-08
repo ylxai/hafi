@@ -7,6 +7,40 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { getSocketIOClient } from '@/lib/socketio-client';
 import { adaptivePollingManager } from '@/lib/enhanced-polling-config';
 
+// Define WebSocket message interfaces
+interface WebSocketMessage {
+  type: string;
+  data?: Record<string, any>;
+  timestamp: string;
+  room?: string;
+}
+
+interface DisconnectionData {
+  reason: string;
+  timestamp: string;
+  willReconnect?: boolean;
+}
+
+interface ErrorData {
+  message: string;
+  code?: string;
+  timestamp: string;
+  fatal?: boolean;
+}
+
+interface DslrStatus {
+  isConnected: boolean;
+  model?: string;
+  batteryLevel?: number;
+  storageSpace?: number;
+}
+
+interface DatabaseStatus {
+  connected: boolean;
+  latency?: number;
+  activeConnections?: number;
+}
+
 interface WebSocketIntegrationOptions {
   componentId: string;
   fallbackCallback: () => Promise<void> | void;
@@ -23,7 +57,7 @@ interface WebSocketState {
   isConnecting: boolean;
   transport: string | null;
   error: string | null;
-  lastMessage: any;
+  lastMessage: WebSocketMessage | null;
   usingFallback: boolean;
   pollingActive: boolean;
 }
@@ -130,7 +164,7 @@ export function useWebSocketIntegration(options: WebSocketIntegrationOptions) {
   }, [componentId, channels, stopFallbackPolling]);
 
   // Handle WebSocket disconnection
-  const handleWebSocketDisconnection = useCallback((data: any) => {
+  const handleWebSocketDisconnection = useCallback((data: DisconnectionData) => {
     setState(prev => ({
       ...prev,
       isConnected: false,
@@ -146,7 +180,7 @@ export function useWebSocketIntegration(options: WebSocketIntegrationOptions) {
   }, [componentId, startFallbackPolling]);
 
   // Handle WebSocket error
-  const handleWebSocketError = useCallback((data: any) => {
+  const handleWebSocketError = useCallback((data: ErrorData) => {
     setState(prev => ({
       ...prev,
       error: data.error?.message || 'WebSocket error',
@@ -160,7 +194,7 @@ export function useWebSocketIntegration(options: WebSocketIntegrationOptions) {
   }, [startFallbackPolling, state.usingFallback]);
 
   // Handle incoming messages
-  const handleMessage = useCallback((data: any) => {
+  const handleMessage = useCallback((data: WebSocketMessage) => {
     setState(prev => ({
       ...prev,
       lastMessage: {
@@ -270,7 +304,7 @@ export function useWebSocketIntegration(options: WebSocketIntegrationOptions) {
   }, []);
 
   // Send message
-  const sendMessage = useCallback((type: string, payload: any, room?: string) => {
+  const sendMessage = useCallback((type: string, payload: Record<string, any>, room?: string) => {
     if (state.isConnected) {
       socketClient.current.send(type, payload, room);
     } else {
@@ -378,8 +412,8 @@ export function useDSLRWebSocketIntegration() {
 }
 
 interface SystemMetrics {
-  dslr: any;
-  database: any;
+  dslr: DslrStatus | null;
+  database: DatabaseStatus | null;
   timestamp: string;
 }
 

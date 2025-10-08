@@ -140,6 +140,7 @@
     "concurrently": "^9.2.0",
     "eslint": "^8.57.1",
     "eslint-config-next": "14.2.15",
+    "knip": "^5.64.2",
     "nodemon": "^3.1.10",
     "supabase": "^2.45.5"
   },

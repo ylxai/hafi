@@ -39,12 +39,11 @@ import dynamic from 'next/dynamic';
 
 // Dynamic imports
 const SystemMonitor = dynamic(() => import("./system-monitor"), { ssr: false });
-const DSLRMonitor = dynamic(() => import("./dslr-monitor"), { ssr: false });
-const BackupStatusMonitor = dynamic(() => import("./backup-status-monitor").then(mod => ({ default: mod.BackupStatusMonitor })), { ssr: false });
+// Removed unused monitoring components
 const SmartNotificationManager = dynamic(() => import("./smart-notification-manager").then(mod => ({ default: mod.SmartNotificationManager })), { ssr: false });
 const ColorPaletteSwitcher = dynamic(() => import("../ui/color-palette-switcher").then(mod => mod.ColorPaletteSwitcher), { ssr: false });
 const PricingPackagesManager = dynamic(() => import("./pricing-packages-manager"), { ssr: false });
-const AlertDashboard = dynamic(() => import("./alert-dashboard").then(mod => ({ default: mod.AlertDashboard })), { ssr: false });
+// Removed alert dashboard import
 const RealTimeMonitor = dynamic(() => import("./real-time-monitor").then(mod => ({ default: mod.RealTimeMonitor })), { ssr: false });
 
 // File Management Components
@@ -52,13 +51,55 @@ const FileManager = dynamic(() => import("./file-manager").then(mod => ({ defaul
 const PhotoSelector = dynamic(() => import("./photo-selector").then(mod => ({ default: mod.PhotoSelector })), { ssr: false });
 const StorageManager = dynamic(() => import("./storage-manager").then(mod => ({ default: mod.StorageManager })), { ssr: false });
 
+// Define proper interfaces
+interface DashboardStats {
+  totalEvents: number;
+  totalPhotos: number;
+  totalMessages: number;
+  totalUsers: number;
+  storageUsed?: number;
+}
+
+interface EventData {
+  id: string;
+  title: string;
+  date: string;
+  status: string;
+  photo_count?: number;
+  message_count?: number;
+  qr_code?: string;
+}
+
+interface PhotoData {
+  id: string;
+  url: string;
+  thumbnail_url?: string;
+  album_name: string;
+  event_id: string;
+  original_name?: string;
+}
+
+interface BackupResult {
+  success: boolean;
+  message: string;
+  filesBackedUp?: number;
+}
+
+interface UserData {
+  id: string;
+  username: string;
+  email?: string;
+  role: string;
+  created_at?: string;
+}
+
 interface DashboardSectionProps {
-  stats?: any;
-  events?: any[];
+  stats?: DashboardStats;
+  events?: EventData[];
   onCreateEvent?: () => void;
-  onEditEvent?: (event: any) => void;
+  onEditEvent?: (event: EventData) => void;
   onDeleteEvent?: (eventId: string) => void;
-  onShowQRCode?: (event: any) => void;
+  onShowQRCode?: (event: EventData) => void;
   onUpdateEventStatus?: (eventId: string, status: string) => void;
   onRefresh?: () => void;
 }
@@ -191,11 +232,11 @@ export function EventsListSection({
 }: DashboardSectionProps) {
   console.log('EventsListSection props:', { onCreateEvent, events: events.length });
   
-  const handleBackupComplete = (eventId: string, result: any) => {
+  const handleBackupComplete = (eventId: string, result: BackupResult) => {
     console.log('Backup completed for event:', eventId, result);
   };
 
-  const handleArchiveComplete = (eventId: string, result: any) => {
+  const handleArchiveComplete = (eventId: string, result: BackupResult) => {
     console.log('Archive completed for event:', eventId, result);
   };
 
@@ -322,7 +363,7 @@ export function MediaHomepageSection({
             </div>
           ) : homepagePhotos.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {homepagePhotos.map((photo: any, index: number) => (
+              {homepagePhotos.map((photo: PhotoData, index: number) => (
                 <div 
                   key={photo.id} 
                   className="relative group cursor-pointer"
@@ -413,7 +454,7 @@ export function MediaSlideshowSection({
             </div>
           ) : slideshowPhotos.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {slideshowPhotos.map((photo: any, index: number) => (
+              {slideshowPhotos.map((photo: PhotoData, index: number) => (
                 <div key={photo.id} className="relative group">
                   <img
                     src={photo.url}
@@ -493,7 +534,7 @@ export function MediaEventsSection({
   isLoading?: boolean;
   onEventSelect?: (eventId: string) => void;
   onPhotoUpload?: (file: File, albumName: string) => void;
-  onPhotoClick?: (index: number, albumPhotos: any[]) => void;
+  onPhotoClick?: (index: number, albumPhotos: PhotoData[]) => void;
   onPhotoDelete?: (photoId: string) => void;
 }) {
   const [selectedAlbum, setSelectedAlbum] = useState("Official");
@@ -597,7 +638,7 @@ export function MediaEventsSection({
                 className="w-full px-3 py-2 border rounded-md"
               >
                 <option value="">Pilih Event</option>
-                {events.map((event: any) => (
+                {events.map((event: EventData) => (
                   <option key={event.id} value={event.id}>
                     {event.name} - {new Date(event.date).toLocaleDateString('id-ID')}
                   </option>
@@ -662,7 +703,7 @@ export function MediaEventsSection({
               <div className="space-y-2">
                 <Label>Progress Upload:</Label>
                 <div className="max-h-32 overflow-y-auto space-y-2">
-                  {Object.entries(uploadProgress).map(([fileKey, progress]) => {
+                  {Object.entries(uploadProgress || {}).map(([fileKey, progress]) => {
                     const fileName = fileKey.split('-').slice(0, -1).join('-');
                     return (
                       <div key={fileKey} className="flex items-center gap-2 text-sm">
@@ -733,7 +774,7 @@ export function MediaEventsSection({
           ) : eventPhotos.length > 0 ? (
             <div className="space-y-6">
               {["Official", "Tamu", "Bridesmaid"].map(albumName => {
-                const albumPhotos = eventPhotos.filter((photo: any) => photo.album_name === albumName);
+                const albumPhotos = eventPhotos.filter((photo: PhotoData) => photo.album_name === albumName);
                 if (albumPhotos.length === 0) return null;
                 
                 return (
@@ -743,7 +784,7 @@ export function MediaEventsSection({
                       Album {albumName} ({albumPhotos.length} foto)
                     </h4>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                      {albumPhotos.map((photo: any, index: number) => (
+                      {albumPhotos.map((photo: PhotoData, index: number) => (
                         <div 
                           key={photo.id} 
                           className="relative group cursor-pointer border rounded-lg overflow-hidden hover:shadow-lg transition-shadow"
@@ -1015,7 +1056,11 @@ export function SystemDSLRSection() {
   return (
     <div className="space-y-6">
       <h1 className="text-xl md:text-2xl font-bold">DSLR Monitor</h1>
-      <DSLRMonitor />
+      <Card>
+        <CardContent className="p-6">
+          <p className="text-muted-foreground">DSLR monitoring component has been removed.</p>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -1063,7 +1108,7 @@ export function SettingsThemeSection() {
   );
 }
 
-export function SettingsProfileSection({ user }: { user: any }) {
+export function SettingsProfileSection({ user }: { user: UserData }) {
   return (
     <div className="space-y-6">
       <h1 className="text-xl md:text-2xl font-bold">Profile Settings</h1>
@@ -1102,7 +1147,7 @@ export function EventsCreateSection({
   isCreating = false,
   onCancel
 }: DashboardSectionProps & {
-  onEventSubmit?: (eventData: any) => void;
+  onEventSubmit?: (eventData: EventData) => void;
   isCreating?: boolean;
   onCancel?: () => void;
 }) {

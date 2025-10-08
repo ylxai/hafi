@@ -141,12 +141,12 @@ export default function SplashCursor({
         ? (gl as WebGL2RenderingContext).HALF_FLOAT
         : (halfFloat && (halfFloat as any).HALF_FLOAT_OES) || 0;
 
-      let formatRGBA: any;
-      let formatRG: any;
-      let formatR: any;
+      let formatRGBA: { internalFormat: number; format: number } | null;
+      let formatRG: { internalFormat: number; format: number } | null;
+      let formatR: { internalFormat: number; format: number } | null;
 
       // Helper function for format checking
-      const getSupportedFormat = (gl: any, internalFormat: any, format: any, type: any) => {
+      const getSupportedFormat = (gl: WebGLRenderingContext | WebGL2RenderingContext, internalFormat: number, format: number, type: number) => {
         return { internalFormat, format, type };
       };
 

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { database } from '@/lib/database';
 import { directR2Uploader } from '@/lib/direct-r2-uploader';
-import { handleApiError, successResponse, ErrorType, createValidationError, validateRequiredFields } from '@/lib/api-error-handler';
+import { handleApiError, successResponse, createValidationError } from '@/lib/api-error-handler';
 
 // Configure API route for large file uploads  
 export const runtime = 'nodejs';

@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
       }
     });
 
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('❌ Cron job failed:', error);
     
     return NextResponse.json({
@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
       timestamp: new Date().toISOString()
     });
 
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Manual trigger failed:', error);
     
     return NextResponse.json({

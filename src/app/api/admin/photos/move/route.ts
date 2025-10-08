@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
         }
 
         // Prepare update data
-        const updateData: any = {
+        const updateData: Record<string, string> = {
           updated_at: new Date().toISOString()
         };
 
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
         }
 
         // Update photo in database
-        const { data, error } = await supabaseAdmin
+        const { error } = await supabaseAdmin
           .from('photos')
           .update(updateData)
           .eq('id', photoId)

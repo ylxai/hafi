@@ -2,6 +2,17 @@ import { NextRequest, NextResponse } from 'next/server';
 import { database } from '@/lib/database';
 import { ZipGenerator, createPhotoZip } from '@/lib/zip-generator';
 
+// Define photo interface for ZIP
+interface PhotoForZip {
+  id: string;
+  url: string;
+  original_name: string;
+  file_size: number;
+  album_name: string;
+  event_name: string;
+  uploader_name: string;
+}
+
 /**
  * Generate and download ZIP file from selected photos
  * POST /api/admin/photos/bulk/download
@@ -117,7 +128,7 @@ async function getPhotosForZip(photoIds: string[]) {
 /**
  * Generate album info for filename
  */
-function getAlbumInfo(photos: any[]): string {
+function getAlbumInfo(photos: PhotoForZip[]): string {
   const albums = Array.from(new Set(photos.map(p => p.album_name)));
   const events = Array.from(new Set(photos.map(p => p.event_name)));
   

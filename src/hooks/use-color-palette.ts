@@ -39,13 +39,13 @@ export function useColorPalette() {
     const { colors, gradients } = currentPalette;
 
     // Apply color variables
-    Object.entries(colors).forEach(([key, value]) => {
+    Object.entries(colors || {}).forEach(([key, value]) => {
       const cssVar = `--color-${key.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
       root.style.setProperty(cssVar, value);
     });
 
     // Apply gradient variables
-    Object.entries(gradients).forEach(([key, value]) => {
+    Object.entries(gradients || {}).forEach(([key, value]) => {
       const cssVar = `--gradient-${key}`;
       root.style.setProperty(cssVar, value);
     });

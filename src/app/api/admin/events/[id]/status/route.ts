@@ -25,7 +25,7 @@ export async function PUT(
       message: "Event status updated successfully",
       event: updatedEvent
     });
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Update event status error:', error);
     return NextResponse.json(
       { message: "Failed to update event status", error: error.message },
@@ -52,7 +52,7 @@ export async function GET(
     }
     
     return NextResponse.json(eventWithStats);
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Get event status error:', error);
     return NextResponse.json(
       { message: "Failed to get event status", error: error.message },

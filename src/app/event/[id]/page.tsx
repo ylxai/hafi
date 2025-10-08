@@ -23,18 +23,12 @@ import { EventErrorBoundary } from "@/components/error";
 
 // Types
 import type { 
-  EventData, 
-  PhotoData, 
-  MessageData, 
-  EventDataHookReturn, 
-  EventActionsHookReturn,
   PhotoClickHandler,
   MessageLikeHandler,
   PhotoLikeHandler,
   PhotoDeleteHandler,
   ShareHandler,
-  QRShowHandler,
-  ReactionHandler
+  QRShowHandler
 } from "@/types/event";
 
 export default function EventPage() {
@@ -68,7 +62,7 @@ export default function EventPage() {
 
   // Photo filtering for lightbox (now only showing "Official" photos)
   const filteredPhotos = useMemo(() => {
-    return photos?.filter((p: any) => p.album_name === "Official") || [];
+    return photos?.filter((p) => p.album_name === "Official") || [];
   }, [photos]);
 
   // Event handlers with useCallback for performance optimization
@@ -81,7 +75,7 @@ export default function EventPage() {
     likeMessageMutation.mutate(messageId);
   }, [likeMessageMutation]);
 
-  const handleAddReaction = useCallback((messageId: string, reactionType: any) => {
+  const handleAddReaction = useCallback((messageId: string, reactionType: string) => {
     addReactionMutation.mutate({ messageId, reactionType });
   }, [addReactionMutation]);
 
@@ -129,9 +123,9 @@ export default function EventPage() {
         <GuestbookSection
           messages={messages || []}
           isLoading={messagesLoading}
-          addMessageMutation={addMessageMutation as any}
-          likeMessageMutation={likeMessageMutation as any}
-          addReactionMutation={addReactionMutation as any}
+          addMessageMutation={addMessageMutation}
+          likeMessageMutation={likeMessageMutation}
+          addReactionMutation={addReactionMutation}
           onLikeMessage={handleLikeMessage}
           onAddReaction={handleAddReaction}
         />

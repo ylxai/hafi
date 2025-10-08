@@ -15,7 +15,7 @@ export async function DELETE(
       success: true,
       message: 'Photo deleted successfully'
     });
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Delete event photo error:', error);
     return NextResponse.json(
       { 

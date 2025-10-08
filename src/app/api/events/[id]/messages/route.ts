@@ -16,7 +16,7 @@ export async function GET(
   try {
     const messages = await database.getEventMessages(eventId);
     return NextResponse.json(messages);
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error("Get messages error:", error);
     return NextResponse.json(
       { error: "Failed to fetch messages", details: error.message },
@@ -56,7 +56,7 @@ export async function POST(
     });
 
     return NextResponse.json(newMessage, { status: 201 });
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error(`Create message for event ${eventId} error:`, error);
     return NextResponse.json(
       { message: "Failed to create message", error: error.message },

@@ -30,7 +30,7 @@ export async function POST(
       reactions: updatedMessage?.reactions,
       message: `${reactionType} reaction added successfully` 
     });
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Add reaction error:', error);
     return NextResponse.json(
       { message: "Failed to add reaction", error: error.message },
@@ -79,7 +79,7 @@ export async function PATCH(
       success: true, 
       message: "Reactions updated successfully" 
     });
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Update reactions error:', error);
     return NextResponse.json(
       { message: "Failed to update reactions", error: error.message },

@@ -4,7 +4,6 @@ import Footer from "@/components/footer";
 import HeroSlideshow from "@/components/hero-slideshow";
 import ClientEventsSection from "@/components/client-events-section";
 import GallerySection from "@/components/gallery-section";
-import PricingSection from "@/components/modern-glassmorphism-pricing";
 import ClientPricingSection from "@/components/client-pricing-section";
 import ContactSection from "@/components/contact-section";
 

@@ -25,7 +25,7 @@ export async function POST(
       hearts: newHearts,
       message: "Heart added successfully" 
     });
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Add heart error:', error);
     return NextResponse.json(
       { message: "Failed to add heart", error: error.message },
@@ -56,7 +56,7 @@ export async function PATCH(
       success: true, 
       message: "Hearts updated successfully" 
     });
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Update message hearts error:', error);
     return NextResponse.json(
       { message: "Failed to update hearts", error: error.message },

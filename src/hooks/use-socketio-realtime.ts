@@ -6,11 +6,52 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { getSocketIOClient, SocketIOMessage, NotificationPayload } from '@/lib/socketio-client';
 
+// Define comprehensive interfaces for SocketIO data
+interface ConnectionInfo {
+  timestamp: string;
+  clientId?: string;
+  transport?: string;
+  version?: string;
+  pingInterval?: number;
+  pingTimeout?: number;
+}
+
+interface ServerStatus {
+  uptime: number;
+  memory: number;
+  cpu: number;
+  connectedClients: number;
+  version: string;
+}
+
+interface EventProgress {
+  eventId: string;
+  status: 'uploading' | 'processing' | 'completed' | 'failed';
+  progress: number;
+  currentFile?: string;
+  totalFiles?: number;
+  processedFiles?: number;
+}
+
+interface RoomInfo {
+  room: string;
+  participants: number;
+  timestamp: string;
+  events?: string[];
+}
+
+interface HealthStatus {
+  status: 'healthy' | 'warning' | 'critical';
+  checks: Record<string, boolean>;
+  timestamp: string;
+  details?: Record<string, any>;
+}
+
 // Generic Socket.IO hook
 export function useSocketIORealtime() {
   const [isConnected, setIsConnected] = useState(false);
   const [transport, setTransport] = useState<string>('unknown');
-  const [connectionInfo, setConnectionInfo] = useState<any>(null);
+  const [connectionInfo, setConnectionInfo] = useState<ConnectionInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   const clientRef = useRef(getSocketIOClient());
 
@@ -18,22 +59,22 @@ export function useSocketIORealtime() {
     const client = clientRef.current;
 
     // Connection event handlers
-    const handleConnected = (data: any) => {
+    const handleConnected = (data: ConnectionInfo) => {
       setIsConnected(true);
       setTransport(data.transport || 'unknown');
       setError(null);
     };
 
-    const handleDisconnected = (data: any) => {
+    const handleDisconnected = (data: ConnectionInfo) => {
       setIsConnected(false);
       setError(data.reason || 'Disconnected');
     };
 
-    const handleConnectError = (data: any) => {
+    const handleConnectError = (data: { error: string; timestamp: string }) => {
       setError(data.error || 'Connection error');
     };
 
-    const handleServerInfo = (info: any) => {
+    const handleServerInfo = (info: ServerInfo) => {
       setConnectionInfo(info);
     };
 
@@ -71,7 +112,7 @@ export function useSocketIORealtime() {
     clientRef.current.leaveRoom(roomName);
   }, []);
 
-  const sendMessage = useCallback((type: string, payload: any, room?: string) => {
+  const sendMessage = useCallback((type: string, payload: Record<string, any>, room?: string) => {
     clientRef.current.send(type, payload, room);
   }, []);
 
@@ -168,15 +209,15 @@ export function useDSLRRealtimeSocketIO() {
       }
     };
 
-    const handleDslrStatus = (data: any) => {
+    const handleDslrStatus = (data: DslrStatusData) => {
       setDslrStatus(data);
       setError(null);
       console.log('📡 DSLR status received via Socket.IO:', data);
     };
 
-    const handleCameraStatus = (data: any) => {
+    const handleCameraStatus = (data: CameraStatusData) => {
       // Update DSLR status with camera info
-      setDslrStatus((prev: any) => ({
+      setDslrStatus((prev: DslrStatusData) => ({
         ...prev,
         cameraStatus: data.status,
         cameraModel: data.cameraModel,
@@ -372,7 +413,7 @@ export function useBackupRealtimeSocketIO() {
       }
     };
 
-    const handleBackupStatus = (data: any) => {
+    const handleBackupStatus = (data: BackupStatusData) => {
       if (Array.isArray(data)) {
         setBackupStatus(data);
       } else if (data.backups && Array.isArray(data.backups)) {
@@ -594,7 +635,7 @@ export function useUploadProgressSocketIO() {
       roomJoinedRef.current = false;
     };
 
-    const handleUploadProgress = (data: any) => {
+    const handleUploadProgress = (data: UploadProgressData) => {
       const { fileName, progress, total, status, uploadId } = data;
       
       setUploads(prev => {

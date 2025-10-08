@@ -20,7 +20,7 @@ export async function GET(
   try {
     const photos = await database.getEventPhotos(eventId);
     return NextResponse.json(photos);
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error("Get photos error:", error);
     return NextResponse.json(
       { error: "Failed to fetch event photos", details: error.message },

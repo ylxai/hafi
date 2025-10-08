@@ -11,6 +11,33 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Event, Photo, Stats } from "@/lib/database";
 import { apiRequest } from "@/lib/queryClient";
 import { useRequireAuth } from "@/hooks/use-auth";
+
+// Define admin-specific interfaces
+interface WebsiteSettings {
+  title: string;
+  description: string;
+  autoUpload: boolean;
+  imageCompression: boolean;
+  compressionQuality: number;
+  maxFileSize: number;
+  watermarkEnabled: boolean;
+  notificationsEnabled: boolean;
+}
+
+interface UserPreferences {
+  darkMode: string;
+  language: string;
+  emailNotifications: boolean;
+  pushNotifications: boolean;
+  twoFactorAuth: boolean;
+  sessionTimeout: number;
+  autoSave: boolean;
+  compactView: boolean;
+}
+
+type SettingsValue = string | number | boolean;
+type PreferencesValue = string | number | boolean;
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -52,20 +79,14 @@ import type { EventFormData } from "@/components/admin/EventForm";
 
 // Dynamic imports for heavy components to avoid circular dependencies
 // Import individual monitors
-const DSLRMonitor = dynamic(() => import("@/components/admin/dslr-monitor"), {
-  ssr: false,
-  loading: () => <div className="animate-pulse h-32 bg-gray-100 rounded-lg"></div>
-});
+// Removed DSLRMonitor component
 
 const SystemMonitor = dynamic(() => import("@/components/admin/system-monitor"), {
   ssr: false,
   loading: () => <div className="animate-pulse h-32 bg-gray-100 rounded-lg"></div>
 });
 
-const BackupStatusMonitor = dynamic(() => import("@/components/admin/backup-status-monitor").then(mod => ({ default: mod.BackupStatusMonitor })), {
-  ssr: false,
-  loading: () => <div className="animate-pulse h-32 bg-gray-100 rounded-lg"></div>
-});
+// Removed BackupStatusMonitor component
 
 const ColorPaletteProvider = dynamic(() => import("@/components/ui/color-palette-provider").then(mod => mod.ColorPaletteProvider), {
   ssr: false
@@ -108,7 +129,7 @@ export default function AdminDashboardGrouped() {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   
   // Settings management states
-  const [websiteSettings, setWebsiteSettings] = useState({
+  const [websiteSettings, setWebsiteSettings] = useState<WebsiteSettings>({
     title: 'HafiPortrait',
     description: 'Professional Photography Services',
     autoUpload: true,
@@ -121,7 +142,7 @@ export default function AdminDashboardGrouped() {
   const [hasUnsavedSettings, setHasUnsavedSettings] = useState(false);
   
   // Preferences management states
-  const [userPreferences, setUserPreferences] = useState({
+  const [userPreferences, setUserPreferences] = useState<UserPreferences>({
     darkMode: 'auto',
     language: 'id',
     emailNotifications: true,
@@ -562,7 +583,7 @@ export default function AdminDashboardGrouped() {
   };
 
   // Settings management handlers
-  const handleSettingsChange = (key: string, value: any) => {
+  const handleSettingsChange = (key: string, value: SettingsValue) => {
     setWebsiteSettings(prev => ({
       ...prev,
       [key]: value
@@ -619,7 +640,7 @@ export default function AdminDashboardGrouped() {
   };
 
   // Preferences management handlers
-  const handlePreferencesChange = (key: string, value: any) => {
+  const handlePreferencesChange = (key: string, value: PreferencesValue) => {
     setUserPreferences(prev => ({
       ...prev,
       [key]: value
@@ -636,7 +657,7 @@ export default function AdminDashboardGrouped() {
         title: "Preferensi Berhasil Disimpan! 👤",
         description: "Pengaturan personal Anda telah diperbarui.",
       });
-    } catch (error) {
+    } catch {
       toast({
         title: "Gagal Menyimpan Preferensi",
         description: "Terjadi kesalahan saat menyimpan preferensi.",
@@ -700,7 +721,7 @@ export default function AdminDashboardGrouped() {
     updateEventStatusMutation.mutate(
       { eventId, status: newStatus },
       {
-        onSuccess: (data) => {
+        onSuccess: () => {
           // Trigger status change notification
           if (typeof window !== 'undefined') {
             const event = new CustomEvent('event-status-changed', {
@@ -1041,12 +1062,12 @@ export default function AdminDashboardGrouped() {
                               onDelete={(eventId) => deleteEventMutation.mutate(eventId)}
                               onStatusChange={handleStatusChange}
                               onRefresh={handleRefreshEvents}
-                              onBackupComplete={(eventId, result) => {
+                              onBackupComplete={() => {
                                 // Refresh events to update backup status
                                 queryClient.invalidateQueries({ queryKey: ['/api/admin/events'] });
                                 queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
                               }}
-                              onArchiveComplete={(eventId, result) => {
+                              onArchiveComplete={() => {
                                 // Refresh events to update archive status
                                 queryClient.invalidateQueries({ queryKey: ['/api/admin/events'] });
                                 queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
@@ -1153,7 +1174,7 @@ export default function AdminDashboardGrouped() {
                             </div>
                           ) : homepagePhotos.length > 0 ? (
                             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                              {homepagePhotos.map((photo: any) => (
+                              {homepagePhotos.map((photo: Photo) => (
                                 <div key={photo.id} className="relative group">
                                   <img
                                     src={photo.url}
@@ -1403,7 +1424,7 @@ export default function AdminDashboardGrouped() {
                                     className="w-full p-2 border rounded-lg mt-1"
                                   />
                                   <p className="text-sm text-muted-foreground mt-1">
-                                    Foto akan diupload ke album "Official" dengan uploader "Admin". Ukuran maksimal 50MB per file.
+                                    Foto akan diupload ke album &ldquo;Official&rdquo; dengan uploader &ldquo;Admin&rdquo;. Ukuran maksimal 50MB per file.
                                   </p>
                                 </div>
                                 <div className="flex space-x-2">
@@ -1445,7 +1466,7 @@ export default function AdminDashboardGrouped() {
                                         Album {albumName} ({albumPhotos.length} foto)
                                       </h4>
                                       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                                        {albumPhotos.map((photo: any) => (
+                                        {albumPhotos.map((photo: Photo) => (
                                           <div key={photo.id} className="relative group">
                                             <img
                                               src={photo.url}
@@ -1496,7 +1517,13 @@ export default function AdminDashboardGrouped() {
                     </CardContent>
                   </Card>
                 )}
-                {activeSubTab === 'dslr' && <DSLRMonitor />}
+                {activeSubTab === 'dslr' && (
+                  <Card>
+                    <CardContent className="p-6">
+                      <p className="text-muted-foreground">DSLR monitoring has been removed.</p>
+                    </CardContent>
+                  </Card>
+                )}
               </TabsContent>
 
               {/* SYSTEM TAB */}
@@ -1554,8 +1581,12 @@ export default function AdminDashboardGrouped() {
                       </div>
                     </div>
                     
-                    {/* BackupStatusMonitor Component */}
-                    <BackupStatusMonitor />
+                    {/* Backup Status Monitor - Removed */}
+                    <Card>
+                      <CardContent className="p-6">
+                        <p className="text-muted-foreground">Backup status monitoring has been removed.</p>
+                      </CardContent>
+                    </Card>
                   </div>
                 )}
               </TabsContent>

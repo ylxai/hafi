@@ -35,7 +35,17 @@ const markNotificationSystemActive = () => {
 const notificationQueue: Array<{ type: NotificationType; options: NotificationOptions }> = [];
 let isProcessingQueue = false;
 
-const processNotificationQueue = (toastFn: any) => {
+const processNotificationQueue = (toastFn: (options: {
+  variant?: 'default' | 'destructive';
+  title: string;
+  description?: string;
+  duration?: number;
+  action?: {
+    altText: string;
+    onClick: () => void;
+    children: string;
+  };
+}) => void) => {
   if (isProcessingQueue || notificationQueue.length === 0) return;
   
   isProcessingQueue = true;

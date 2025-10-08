@@ -5,7 +5,7 @@ export async function GET() {
   try {
     const stats = await database.getStats(); // Menggunakan database langsung
     return NextResponse.json(stats);
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Get stats error:', error);
     return NextResponse.json(
       { message: "Failed to fetch stats", error: error.message },

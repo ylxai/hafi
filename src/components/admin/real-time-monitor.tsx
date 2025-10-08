@@ -321,7 +321,7 @@ export function RealTimeMonitor({ className }: RealTimeMonitorProps) {
                   {check.metadata && (
                     <div className="mt-2 pt-2 border-t">
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        {Object.entries(check.metadata).map(([key, value]) => (
+                        {Object.entries(check.metadata || {}).map(([key, value]) => (
                           <div key={key}>
                             <span className="text-muted-foreground">{key}:</span>
                             <span className="ml-1 font-medium">{String(value)}</span>

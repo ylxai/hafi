@@ -173,7 +173,7 @@ class SocketIOClient {
   private optimizeForNetwork(): void {
     if (!this.socket) return;
 
-    const options: any = {};
+    const options: ConnectionOptions = {};
 
     switch (this.networkType) {
       case 'slow-2g':
@@ -208,7 +208,7 @@ class SocketIOClient {
 
     try {
       // Socket.IO connection options
-      const options: any = {
+      const options: ConnectionOptions = {
         // Transport options dengan fallback
         transports: ['websocket', 'polling'],
         upgrade: true,
@@ -263,7 +263,7 @@ class SocketIOClient {
   /**
    * Get authentication token
    */
-  private getAuthToken(): any {
+  private getAuthToken(): AuthToken | null {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('auth-token');
       return token ? { token } : {};
@@ -306,33 +306,33 @@ class SocketIOClient {
     });
 
     // Transport upgrade
-    this.socket.io.on('upgrade' as any, (transport: any) => {
+    this.socket.io.on('upgrade' as any, (transport: { name: string }) => {
       console.log(`🔄 Transport upgraded to: ${transport.name}`);
       this.emit('transport-upgrade', { transport: transport.name });
     });
 
     // Message events
-    this.socket.on('message', (data: any) => {
+    this.socket.on('message', (data: SocketIOMessage) => {
       this.handleMessage('message', data);
     });
 
     // Room events
-    this.socket.on('room-joined', (data: any) => {
+    this.socket.on('room-joined', (data: { room: string; timestamp: string }) => {
       console.log(`📍 Joined room: ${data.room}`);
       this.emit('room-joined', data);
     });
 
-    this.socket.on('room-left', (data: any) => {
+    this.socket.on('room-left', (data: { room: string; timestamp: string }) => {
       console.log(`📍 Left room: ${data.room}`);
       this.emit('room-left', data);
     });
 
     // Real-time data events
-    this.socket.on('dslr_status', (data: any) => {
+    this.socket.on('dslr_status', (data: CameraStatusData) => {
       this.handleMessage('dslr_status', data);
     });
 
-    this.socket.on('backup_status', (data: any) => {
+    this.socket.on('backup_status', (data: { eventId: string; status: string; progress?: number }) => {
       this.handleMessage('backup_status', data);
     });
 
@@ -340,20 +340,20 @@ class SocketIOClient {
       this.handleNotification(data);
     });
 
-    this.socket.on('upload_progress', (data: any) => {
+    this.socket.on('upload_progress', (data: UploadProgressData) => {
       this.handleUploadProgress(data);
     });
 
-    this.socket.on('camera_status', (data: any) => {
+    this.socket.on('camera_status', (data: CameraStatusData) => {
       this.handleCameraStatus(data);
     });
 
-    this.socket.on('system_status', (data: any) => {
+    this.socket.on('system_status', (data: SystemStatusData) => {
       this.handleSystemStatus(data);
     });
 
     // Heartbeat
-    this.socket.on('heartbeat-response', (data: any) => {
+    this.socket.on('heartbeat-response', (data: { timestamp: string; latency: number }) => {
       // Heartbeat acknowledged
       this.emit('heartbeat-response', data);
     });
@@ -391,7 +391,7 @@ class SocketIOClient {
   /**
    * Handle incoming messages
    */
-  private handleMessage(type: string, payload: any): void {
+  private handleMessage(type: string, payload: Record<string, any>): void {
     console.log(`📨 Socket.IO message received: ${type}`, payload);
     
     // Emit to listeners
@@ -451,7 +451,7 @@ class SocketIOClient {
   /**
    * Handle upload progress updates
    */
-  private handleUploadProgress(payload: any): void {
+  private handleUploadProgress(payload: UploadProgressData): void {
     const { fileName, progress, total, status } = payload;
     
     if (status === 'completed') {
@@ -466,7 +466,7 @@ class SocketIOClient {
   /**
    * Handle camera status updates
    */
-  private handleCameraStatus(payload: any): void {
+  private handleCameraStatus(payload: CameraStatusData): void {
     const { status, cameraModel, message } = payload;
     
     if (status === 'connected') {
@@ -481,7 +481,7 @@ class SocketIOClient {
   /**
    * Handle system status updates
    */
-  private handleSystemStatus(payload: any): void {
+  private handleSystemStatus(payload: SystemStatusData): void {
     const { status, message, data } = payload;
     
     if (status === 'storage_warning') {
@@ -532,7 +532,7 @@ class SocketIOClient {
   /**
    * Send message to server
    */
-  public send(type: string, payload: any, room?: string): void {
+  public send(type: string, payload: Record<string, any>, room?: string): void {
     const message: SocketIOMessage = {
       type,
       payload,
@@ -645,7 +645,7 @@ class SocketIOClient {
   /**
    * Emit event to listeners
    */
-  private emit(event: string, data: any): void {
+  private emit(event: string, data: Record<string, any>): void {
     const listeners = this.listeners.get(event);
     if (listeners) {
       listeners.forEach(callback => {
@@ -693,7 +693,7 @@ class SocketIOClient {
   /**
    * Get connection info
    */
-  public getConnectionInfo(): any {
+  public getConnectionInfo(): ConnectionInfo {
     return {
       status: this.getStatus(),
       transport: this.socket?.io.engine.transport.name || 'unknown',

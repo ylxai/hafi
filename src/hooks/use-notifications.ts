@@ -40,7 +40,7 @@ export function useNotifications(): NotificationHook {
 
   // Setup WebSocket connection
   useEffect(() => {
-    let wsClient: any = null;
+    let wsClient: WebSocket | null = null;
     
     try {
       wsClient = getWebSocketClient();
@@ -56,7 +56,7 @@ export function useNotifications(): NotificationHook {
         console.log('🔌 WebSocket disconnected');
       };
 
-      const handleError = (data: any) => {
+      const handleError = (data: ErrorData) => {
         setState(prev => ({ ...prev, error: 'WebSocket connection error' }));
         console.error('❌ WebSocket error:', data);
       };
@@ -66,7 +66,7 @@ export function useNotifications(): NotificationHook {
       };
 
       // Notification listeners
-      const handleNotification = (payload: any) => {
+      const handleNotification = (payload: NotificationPayload) => {
         setState(prev => ({ ...prev, unreadCount: prev.unreadCount + 1 }));
         
         // Show toast notification
@@ -81,12 +81,12 @@ export function useNotifications(): NotificationHook {
         }
       };
 
-      const handleUploadProgress = (payload: any) => {
+      const handleUploadProgress = (payload: UploadProgressPayload) => {
         console.log('📤 Upload progress:', payload);
         // Could update a progress indicator here
       };
 
-      const handleCameraStatus = (payload: any) => {
+      const handleCameraStatus = (payload: CameraStatusPayload) => {
         console.log('📷 Camera status:', payload);
         
         // Show important camera notifications
@@ -100,7 +100,7 @@ export function useNotifications(): NotificationHook {
         }
       };
 
-      const handleSystemStatus = (payload: any) => {
+      const handleSystemStatus = (payload: SystemStatusPayload) => {
         console.log('⚙️ System status:', payload);
         
         // Show system warnings

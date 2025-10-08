@@ -136,7 +136,7 @@ async function getStorageAnalytics() {
  * Get local backup files
  */
 async function getLocalBackupFiles() {
-  const localFiles: any[] = [];
+  const localFiles: { name: string; size: number; path: string; lastModified: Date }[] = [];
   
   try {
     const backupPath = process.env.LOCAL_BACKUP_PATH || './DSLR-System/Backup/dslr-backup';

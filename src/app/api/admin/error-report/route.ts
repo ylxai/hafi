@@ -1,5 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+// Define error log structure
+interface ErrorLog {
+  timestamp: string;
+  type: string;
+  context?: {
+    component?: string;
+    [key: string]: unknown;
+  };
+  error?: {
+    message?: string;
+    stack?: string;
+    [key: string]: unknown;
+  };
+  userAgent?: string | null;
+  ip?: string;
+}
+
 // Error reporting endpoint for admin components
 export async function POST(request: NextRequest) {
   try {
@@ -34,7 +51,7 @@ export async function POST(request: NextRequest) {
     }
     
     // Store in simple in-memory log (in production, use database)
-    const globalThis = global as any;
+    const globalThis = global as { errorLogs?: ErrorLog[] };
     if (!globalThis.errorLogs) {
       globalThis.errorLogs = [];
     }
@@ -63,7 +80,7 @@ export async function POST(request: NextRequest) {
 // Get error logs (for debugging)
 export async function GET() {
   try {
-    const globalThis = global as any;
+    const globalThis = global as { errorLogs?: ErrorLog[] };
     const logs = globalThis.errorLogs || [];
     
     return NextResponse.json({

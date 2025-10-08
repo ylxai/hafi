@@ -19,7 +19,7 @@ export async function GET(
     }
 
     return NextResponse.json(event);
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error("Get event error:", error);
     return NextResponse.json(
       { error: "Failed to fetch event", details: error.message },
@@ -44,7 +44,7 @@ export async function PUT(
     });
     
     return NextResponse.json(updatedEvent);
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Update event error:', error);
     return NextResponse.json(
       { message: "Failed to update event", error: error.message },
@@ -63,7 +63,7 @@ export async function DELETE(
     await database.deleteEvent(eventId); // Menggunakan database langsung
     
     return NextResponse.json({ message: "Event deleted successfully" });
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Delete event error:', error);
     return NextResponse.json(
       { message: "Failed to delete event", error: error.message },

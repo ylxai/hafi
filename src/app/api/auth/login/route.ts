@@ -6,7 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateUser, createSession, logActivity } from '@/lib/auth';
 import { cookies } from 'next/headers';
-import { corsResponse, corsErrorResponse, handleOptions, handleCors } from '@/lib/cors';
+import { corsErrorResponse, handleOptions, handleCors } from '@/lib/cors';
 
 // Handle OPTIONS preflight requests
 export async function OPTIONS(request: NextRequest) {
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     };
 
     const missingEnvVars = Object.entries(requiredEnvVars)
-      .filter(([key, value]) => !value || value === 'hafiportrait-secret-key-change-in-production')
+      .filter(([, value]) => !value || value === 'hafiportrait-secret-key-change-in-production')
       .map(([key]) => key);
 
     if (missingEnvVars.length > 0) {
@@ -86,8 +86,6 @@ export async function POST(request: NextRequest) {
 
     console.log('Client info:', { ipAddress, userAgent: userAgent.substring(0, 100) });
 
-    // Rate limiting check (basic implementation)
-    const rateLimitKey = `login_attempts:${ipAddress}`;
     // Note: In production, implement proper rate limiting with Redis or similar
 
     // Authenticate user with timeout
@@ -101,7 +99,7 @@ export async function POST(request: NextRequest) {
         setTimeout(() => reject(new Error('Authentication timeout')), 30000)
       );
       
-      user = await Promise.race([authPromise, timeoutPromise]) as any;
+      user = await Promise.race([authPromise, timeoutPromise]) as { id: string; username: string };
     } catch (authError) {
       console.error('Authentication error:', authError);
       return corsErrorResponse('Terjadi kesalahan saat autentikasi. Silakan coba lagi.', 500, origin);
@@ -243,7 +241,14 @@ export async function POST(request: NextRequest) {
     });
 
     // Base cookie options
-    const cookieOptions: any = {
+    const cookieOptions: {
+      httpOnly: boolean;
+      secure: boolean;
+      sameSite: 'lax' | 'strict' | 'none';
+      maxAge: number;
+      path: string;
+      domain?: string;
+    } = {
       httpOnly: true,
       secure: false, // Will be set based on context
       sameSite: 'lax',
@@ -368,9 +373,12 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Login API error:', error);
-    
-    // Log the error for debugging
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error('Error stack:', error.stack);
+    console.error('Error details:', {
+      message: error.message,
+      name: error.name,
+      cause: error.cause
+    });
     
     // Don't expose internal errors to client
     return corsErrorResponse('Terjadi kesalahan server. Silakan coba lagi nanti.', 500, origin);

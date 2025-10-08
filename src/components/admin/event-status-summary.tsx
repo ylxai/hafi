@@ -143,7 +143,7 @@ export function EventStatusSummary({ events }: EventStatusSummaryProps) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {Object.entries(statusConfig).map(([status, config]) => {
+          {Object.entries(statusConfig || {}).map(([status, config]) => {
             const count = statusCounts[status] || 0;
             if (count === 0) return null;
             

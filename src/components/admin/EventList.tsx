@@ -16,6 +16,16 @@ import {
   Settings
 } from "lucide-react";
 import type { Event } from "@/lib/database";
+
+// Define backup result interface
+interface BackupResult {
+  success: boolean;
+  message: string;
+  filesBackedUp?: number;
+  storageUsed?: number;
+  timestamp: string;
+  error?: string;
+}
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { EventBackupManager } from "./event-backup-manager";
@@ -27,8 +37,8 @@ interface EventListProps {
   events: Event[];
   onEdit: (event: Event) => void;
   onDelete: (eventId: string) => void;
-  onBackupComplete?: (eventId: string, result: any) => void;
-  onArchiveComplete?: (eventId: string, result: any) => void;
+  onBackupComplete?: (eventId: string, result: BackupResult) => void;
+  onArchiveComplete?: (eventId: string, result: BackupResult) => void;
   onStatusChange?: (eventId: string, newStatus: string) => void;
   onRefresh?: () => void;
 }
@@ -54,7 +64,7 @@ export default function EventList({
     setExpandedEventId(expandedEventId === eventId ? null : eventId);
   };
 
-  const getBackupStatusBadge = (event: any) => {
+  const getBackupStatusBadge = (event: Event) => {
     if (event.is_archived) {
       return (
         <Badge variant="default" className="bg-green-600 text-white flex items-center gap-1">
@@ -98,7 +108,7 @@ export default function EventList({
     );
   };
 
-  const handleBackupComplete = (eventId: string, result: any) => {
+  const handleBackupComplete = (eventId: string, result: BackupResult) => {
     setBackupStatuses(prev => ({
       ...prev,
       [eventId]: result
@@ -114,7 +124,7 @@ export default function EventList({
     });
   };
 
-  const handleArchiveComplete = (eventId: string, result: any) => {
+  const handleArchiveComplete = (eventId: string, result: BackupResult) => {
     if (onArchiveComplete) {
       onArchiveComplete(eventId, result);
     }

@@ -39,7 +39,7 @@ export async function POST(
       success: true, 
       message: "Access code verified successfully" 
     });
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Verify code error:', error);
     return NextResponse.json(
       { message: "Failed to verify access code", error: error.message },

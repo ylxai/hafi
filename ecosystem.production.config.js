@@ -21,10 +21,6 @@ module.exports = {
         HOST: '0.0.0.0',
         NEXT_PUBLIC_APP_URL: 'https://hafiportrait.photography'
       },
-      env_file: '.env.production',
-      log_file: './logs/app-prod-combined.log',
-      out_file: './logs/app-prod-out.log',
-      error_file: './logs/app-prod-error.log',
       log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
       merge_logs: true
     },

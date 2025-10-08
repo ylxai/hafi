@@ -56,7 +56,7 @@ export default function ModernAdminDashboard() {
   // Event photo lightbox states
   const [isEventLightboxOpen, setIsEventLightboxOpen] = useState(false);
   const [selectedEventPhotoIndex, setSelectedEventPhotoIndex] = useState<number | null>(null);
-  const [selectedEventPhotosForLightbox, setSelectedEventPhotosForLightbox] = useState<any[]>([]);
+  const [selectedEventPhotosForLightbox, setSelectedEventPhotosForLightbox] = useState<Photo[]>([]);
 
   // Fetch admin stats
   const { data: stats } = useQuery<Stats>({
@@ -115,7 +115,7 @@ export default function ModernAdminDashboard() {
 
   // Create/Update event mutations
   const createEventMutation = useMutation({
-    mutationFn: async (eventData: any) => {
+    mutationFn: async (eventData: EventFormData) => {
       const response = await apiRequest("POST", "/api/admin/events", eventData);
       if (!response.ok) throw new Error('Failed to create event');
       return response.json();
@@ -142,7 +142,7 @@ export default function ModernAdminDashboard() {
   });
 
   const updateEventMutation = useMutation({
-    mutationFn: async ({ eventId, eventData }: { eventId: string; eventData: any }) => {
+    mutationFn: async ({ eventId, eventData }: { eventId: string; eventData: EventFormData }) => {
       const response = await apiRequest("PUT", `/api/admin/events/${eventId}`, eventData);
       if (!response.ok) throw new Error('Failed to update event');
       return response.json();
@@ -272,7 +272,7 @@ export default function ModernAdminDashboard() {
         description: "Foto berhasil ditambahkan ke slideshow",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       console.error('Error adding to slideshow:', error);
       toast({
         title: "❌ Gagal",
@@ -295,7 +295,7 @@ export default function ModernAdminDashboard() {
         description: "Foto berhasil dihapus dari slideshow",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "❌ Gagal",
         description: error.message || "Gagal menghapus foto dari slideshow",
@@ -336,7 +336,7 @@ export default function ModernAdminDashboard() {
         description: "Foto telah dihapus dari galeri event.",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       // Revert lightbox state if delete failed
       queryClient.refetchQueries({ queryKey: ['/api/admin/photos/event', selectedEventForPhotos] });
       
@@ -384,7 +384,7 @@ export default function ModernAdminDashboard() {
         description: `Foto "${variables.file.name}" telah ditambahkan ke album ${variables.albumName}.`,
       });
     },
-    onError: (error: any, variables) => {
+    onError: (error: Error, variables: { file: File; albumName: string }) => {
       toast({
         title: "❌ Gagal Upload Foto Event",
         description: `Gagal mengupload "${variables.file.name}": ${error.message}`,
@@ -439,7 +439,7 @@ export default function ModernAdminDashboard() {
     setCreatedEvent(null);
   };
 
-  const handleEventSubmit = async (eventData: any) => {
+  const handleEventSubmit = async (eventData: EventFormData) => {
     if (editingEvent) {
       updateEventMutation.mutate({ eventId: editingEvent.id, eventData });
     } else {
@@ -467,7 +467,7 @@ export default function ModernAdminDashboard() {
     setIsLightboxOpen(true);
   };
 
-  const handleEventPhotoClick = (index: number, albumPhotos: any[]) => {
+  const handleEventPhotoClick = (index: number, albumPhotos: Photo[]) => {
     // Validate input data
     if (!albumPhotos || albumPhotos.length === 0 || index < 0 || index >= albumPhotos.length) {
       console.warn('Invalid photo data for lightbox:', { index, albumPhotosLength: albumPhotos?.length });

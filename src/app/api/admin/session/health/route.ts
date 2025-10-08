@@ -3,11 +3,11 @@
  * GET /api/admin/session/health
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { SessionAnalytics } from '@/lib/session-analytics';
 import { corsHeaders } from '@/lib/cors';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // Get session health data
     const healthData = await SessionAnalytics.getSessionHealth();
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function OPTIONS(request: NextRequest) {
+export async function OPTIONS() {
   return new NextResponse(null, {
     status: 200,
     headers: corsHeaders()

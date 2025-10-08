@@ -1,4 +1,16 @@
 // 📊 Monitoring API Endpoints for HafiPortrait Admin
+
+// Define monitoring interfaces
+interface MetricData {
+  timestamp: string;
+  metrics: {
+    cpu?: { usage: number };
+    memory?: { percentage: number };
+    storage?: { percentage: number };
+    api?: { responseTime: number };
+  };
+  overallStatus?: string;
+}
 // Real-time system metrics and health data API
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -319,7 +331,7 @@ async function triggerHealthCheck() {
 }
 
 // 📊 Calculate trends from metrics history
-function calculateTrends(history: any[]) {
+function calculateTrends(history: MetricData[]) {
   if (history.length < 2) {
     return {
       cpu: 'stable',
@@ -366,7 +378,7 @@ function calculateTrends(history: any[]) {
 }
 
 // 📊 Group metrics by hour
-function groupByHour(history: any[]) {
+function groupByHour(history: MetricData[]) {
   const grouped = new Map();
 
   history.forEach(metric => {
@@ -390,7 +402,7 @@ function groupByHour(history: any[]) {
     };
 
     let validCount = 0;
-    metrics.forEach((metric: any) => {
+    metrics.forEach((metric: MetricData) => {
       if (metric.metrics) {
         avgMetrics.cpu += metric.metrics.cpu?.usage || 0;
         avgMetrics.memory += metric.metrics.memory?.percentage || 0;

@@ -257,7 +257,7 @@ class DatabaseService {
 
   // --- Event Status Management Methods ---
   async updateEventStatus(id: string, status: string): Promise<Event> {
-    const updates: any = { status };
+    const updates: { status: string; [key: string]: any } = { status };
     
     // Add timestamp for specific status changes
     if (status === 'archived') {
@@ -440,7 +440,7 @@ class DatabaseService {
       }
       
       console.log(`📸 getHomepagePhotos: Found ${data?.length || 0} homepage photos`);
-      return (data || []).map((photo: any) => ({
+      return (data || []).map((photo: Photo) => ({
         ...photo,
         is_homepage: photo.is_homepage ?? true
       }));
@@ -484,7 +484,7 @@ class DatabaseService {
       .limit(6); // Only 6 events for homepage
     
     if (error) throw error;
-    return (data || []).map((event: any) => ({
+    return (data || []).map((event: Event) => ({
       ...event,
       access_code: event.access_code || '',
       qr_code: event.qr_code || '',
@@ -510,7 +510,7 @@ class DatabaseService {
       let totalOptimizedSize = 0;
       let totalSavingsBytes = 0;
 
-      const recentPhotos: any[] = [];
+      const recentPhotos: Photo[] = [];
 
       photos?.forEach(photo => {
         if (photo.image_metadata && photo.optimized_images) {
@@ -1191,7 +1191,7 @@ class DatabaseService {
   // --- DEPRECATED: Raw Query Method ---
   // This method has been removed due to security and maintainability concerns.
   // Use proper Supabase client methods instead.
-  async query(sql: string, params?: any[]): Promise<any[]> {
+  async query(sql: string, params?: unknown[]): Promise<Record<string, any>[]> {
     console.error('🚨 DEPRECATED: Raw query method has been removed for security reasons');
     console.error('Use proper Supabase client methods like getAllPricingPackages(), createPricingPackage(), etc.');
     throw new Error('Raw query method is deprecated. Use specific typed methods instead.');
@@ -1221,7 +1221,7 @@ class DatabaseService {
     return data || [];
   }
 
-  async createPricingPackage(packageData: any): Promise<any> {
+  async createPricingPackage(packageData: Record<string, any>): Promise<Record<string, any>> {
     // Get next sort order
     const { data: maxData, error: maxError } = await this.supabase
       .from('pricing_packages')
@@ -1245,7 +1245,7 @@ class DatabaseService {
     return data;
   }
 
-  async updatePricingPackage(id: string, packageData: any): Promise<any> {
+  async updatePricingPackage(id: string, packageData: Record<string, any>): Promise<Record<string, any>> {
     const { data, error } = await this.supabase
       .from('pricing_packages')
       .update({

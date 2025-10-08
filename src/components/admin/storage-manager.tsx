@@ -201,7 +201,7 @@ export function StorageManager({ className = '' }: StorageManagerProps) {
               <div>
                 <h3 className="text-lg font-semibold mb-3">Storage Distribution</h3>
                 <div className="space-y-3">
-                  {Object.entries(storageStats.byStorageTier).map(([tier, stats]) => {
+                  {Object.entries(storageStats.byStorageTier || {}).map(([tier, stats]) => {
                     const percentage = (stats.size / storageStats.totalSize) * 100;
                     return (
                       <div key={tier} className="space-y-2">
@@ -226,7 +226,7 @@ export function StorageManager({ className = '' }: StorageManagerProps) {
               <div>
                 <h3 className="text-lg font-semibold mb-3">File Types</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  {Object.entries(storageStats.byFileType)
+                  {Object.entries(storageStats.byFileType || {})
                     .sort(([,a], [,b]) => b.size - a.size)
                     .slice(0, 8)
                     .map(([type, stats]) => (

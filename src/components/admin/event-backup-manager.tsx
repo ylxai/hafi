@@ -43,8 +43,8 @@ interface EventBackupManagerProps {
   eventId: string;
   eventName: string;
   isArchived?: boolean;
-  onBackupComplete?: (result: any) => void;
-  onArchiveComplete?: (result: any) => void;
+  onBackupComplete?: (result: { success: boolean; message: string; filesBackedUp?: number }) => void;
+  onArchiveComplete?: (result: { success: boolean; message: string; filesBackedUp?: number }) => void;
 }
 
 export function EventBackupManager({ 

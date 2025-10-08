@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { database } from '@/lib/database';
 
+// Define photo update interface
+interface PhotoUpdateData {
+  album_name?: string;
+  event_id?: string;
+  is_archived?: boolean;
+  archived_at?: string;
+}
+
 /**
  * Bulk operations for photos
  * POST /api/admin/photos/bulk - Bulk operations (move, archive)
@@ -72,7 +80,7 @@ async function movePhotos(photoIds: string[], targetAlbum?: string, targetEvent?
       }
 
       // Update photo with new album/event
-      const updateData: any = {};
+      const updateData: PhotoUpdateData = {};
       if (targetAlbum) {
         updateData.album_name = targetAlbum;
       }
@@ -136,7 +144,7 @@ async function archivePhotos(photoIds: string[]) {
 /**
  * Update photo metadata in database
  */
-async function updatePhotoMetadata(photoId: string, updateData: any) {
+async function updatePhotoMetadata(photoId: string, updateData: PhotoUpdateData) {
   try {
     // Import supabase client
     const { supabaseAdmin } = await import('@/lib/supabase');

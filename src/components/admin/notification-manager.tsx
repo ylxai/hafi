@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useApiWithRecovery } from '@/hooks/use-error-recovery';
 import AdminErrorBoundary from '@/components/error/AdminErrorBoundary';
-import { NotificationManagerFallback, NetworkErrorFallback } from '@/components/admin/fallback-components';
+// Removed fallback components import
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

@@ -17,7 +17,7 @@ export async function GET(
     };
     
     return NextResponse.json(result);
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Access check error:', error);
     return NextResponse.json(
       { 

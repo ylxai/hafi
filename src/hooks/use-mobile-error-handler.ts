@@ -277,7 +277,7 @@ export function useMobileApiCall<T = any>(
   apiFunction: () => Promise<T>,
   options: MobileErrorHandlerOptions & {
     immediate?: boolean;
-    dependencies?: any[];
+    dependencies?: React.DependencyList;
   } = {}
 ) {
   const { immediate = true, dependencies = [], ...errorOptions } = options;

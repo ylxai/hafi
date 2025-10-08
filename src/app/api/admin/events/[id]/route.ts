@@ -18,7 +18,7 @@ export async function PUT(
     });
     
     return NextResponse.json(updatedEvent);
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Update event error:', error);
     return NextResponse.json(
       { message: "Failed to update event", error: error.message },
@@ -37,7 +37,7 @@ export async function DELETE(
     await database.deleteEvent(eventId);
     
     return NextResponse.json({ message: "Event deleted successfully" });
-  } catch (error: any) {
+  } catch (error: Error) {
     console.error('Delete event error:', error);
     return NextResponse.json(
       { message: "Failed to delete event", error: error.message },
