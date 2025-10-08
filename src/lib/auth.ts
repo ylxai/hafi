@@ -111,19 +111,41 @@ export function verifyToken(token: string): { userId: number; username: string }
 
 /**
  * Create admin users with hashed passwords
+ * Only runs in development or when explicitly enabled
  */
 export async function createDefaultAdminUsers(): Promise<void> {
+  // Security: Disable auto-creation in production unless explicitly enabled
+  if (process.env.NODE_ENV === 'production' && process.env.ENABLE_DEFAULT_ADMIN_CREATION !== 'true') {
+    console.log('🔒 Skipping default admin user creation in production for security');
+    return;
+  }
+
+  // Get admin credentials from environment variables
+  const defaultAdminPassword = process.env.DEFAULT_ADMIN_PASSWORD;
+  const hafiEmail = process.env.ADMIN_HAFI_EMAIL || 'hafi@hafiportrait.com';
+  const nandikaEmail = process.env.ADMIN_NANDIKA_EMAIL || 'nandika@hafiportrait.com';
+
+  // Validate required environment variables
+  if (!defaultAdminPassword) {
+    if (process.env.NODE_ENV === 'development') {
+      console.warn('⚠️ DEFAULT_ADMIN_PASSWORD not set. Skipping admin user creation.');
+      return;
+    } else {
+      throw new Error('DEFAULT_ADMIN_PASSWORD environment variable is required for admin user creation');
+    }
+  }
+
   const defaultUsers = [
     {
       username: 'hafi',
-      password: 'Hantu@112233',
-      email: 'hafi@hafiportrait.com',
+      password: defaultAdminPassword,
+      email: hafiEmail,
       full_name: 'Hafi Portrait'
     },
     {
       username: 'nandika',
-      password: 'Hantu@112233',
-      email: 'nandika@hafiportrait.com',
+      password: defaultAdminPassword,
+      email: nandikaEmail,
       full_name: 'Nandika'
     }
   ];
@@ -398,7 +420,7 @@ export async function initializeAuth(): Promise<void> {
   try {
     console.log('🔐 Initializing authentication system...');
     
-    // Create default admin users
+    // Create default admin users (only in development or when explicitly enabled)
     await createDefaultAdminUsers();
     
     // Clean up expired sessions
@@ -407,5 +429,9 @@ export async function initializeAuth(): Promise<void> {
     console.log('✅ Authentication system initialized');
   } catch (error) {
     console.error('❌ Failed to initialize authentication:', error);
+    // Don't throw in production to prevent app crashes due to auth initialization
+    if (process.env.NODE_ENV === 'production') {
+      console.error('🚨 Authentication initialization failed in production');
+    }
   }
 }
