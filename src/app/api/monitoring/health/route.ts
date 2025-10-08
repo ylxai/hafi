@@ -17,7 +17,7 @@ interface HealthCheck {
   name: string;
   status: 'healthy' | 'unhealthy' | 'degraded';
   responseTime: number;
-  details?: any;
+  details?: Record<string, unknown>;
   error?: string;
 }
 
@@ -315,7 +315,7 @@ export async function GET(request: NextRequest) {
         avgResponseTime: Math.round(avgResponseTime),
         errorRate: Math.round(errorRate * 100) / 100
       },
-      system: systemMetrics as any
+      system: systemMetrics as Record<string, unknown>
     };
 
     const statusCode = overallStatus === 'healthy' ? 200 : overallStatus === 'degraded' ? 200 : 503;

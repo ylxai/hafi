@@ -121,7 +121,7 @@ async function getAllActiveTokens(): Promise<string[]> {
   ];
 }
 
-async function sendToTokens(tokens: string[], notification: any): Promise<{ successful: number, failed: number }> {
+async function sendToTokens(tokens: string[], notification: Record<string, any>): Promise<{ successful: number, failed: number }> {
   try {
     // WebSocket-only notifications - no FCM tokens needed
     console.log('🔔 Notification sent via WebSocket to connected clients:', {
@@ -137,7 +137,7 @@ async function sendToTokens(tokens: string[], notification: any): Promise<{ succ
   }
 }
 
-async function sendToTopic(topic: string, notification: any): Promise<void> {
+async function sendToTopic(topic: string, notification: Record<string, any>): Promise<void> {
   try {
     // WebSocket-only notifications - topics handled via WebSocket rooms
     console.log(`🔔 Notification sent via WebSocket to topic: ${topic}`, {
@@ -149,7 +149,7 @@ async function sendToTopic(topic: string, notification: any): Promise<void> {
   }
 }
 
-async function storeNotificationHistory(notificationData: any): Promise<void> {
+async function storeNotificationHistory(notificationData: Record<string, any>): Promise<void> {
   try {
     // TODO: Store in database
     console.log('📝 Storing notification history:', {

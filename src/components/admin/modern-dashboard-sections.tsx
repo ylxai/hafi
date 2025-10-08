@@ -414,8 +414,8 @@ export function MediaSlideshowSection({
   isPanelOpen = false,
   onPanelToggle
 }: {
-  slideshowPhotos?: any[];
-  homepagePhotos?: any[];
+  slideshowPhotos?: PhotoData[];
+  homepagePhotos?: PhotoData[];
   isLoading?: boolean;
   onAddToSlideshow?: (photoId: string) => void;
   onRemoveFromSlideshow?: (photoId: string) => void;
@@ -528,8 +528,8 @@ export function MediaEventsSection({
   onPhotoClick,
   onPhotoDelete
 }: {
-  events?: any[];
-  eventPhotos?: any[];
+  events?: EventData[];
+  eventPhotos?: PhotoData[];
   selectedEventForPhotos?: string;
   isLoading?: boolean;
   onEventSelect?: (eventId: string) => void;

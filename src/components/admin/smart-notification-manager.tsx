@@ -226,7 +226,11 @@ export function SmartNotificationManager({
   }, []);
 
   // Auto status completion notifications
-  const handleAutoStatusResult = (type: string, result: any) => {
+  const handleAutoStatusResult = (type: string, result: { 
+    success: boolean; 
+    message: string; 
+    results?: Array<{ status: string; message?: string }>; 
+  }) => {
     if (result.processed > 0) {
       addToast({
         type: 'success',
@@ -242,8 +246,8 @@ export function SmartNotificationManager({
       });
     }
 
-    if (result.results && result.results.some((r: any) => r.status === 'error')) {
-      const errorCount = result.results.filter((r: any) => r.status === 'error').length;
+    if (result.results && result.results.some((r) => r.status === 'error')) {
+      const errorCount = result.results.filter((r) => r.status === 'error').length;
       addToast({
         type: 'error',
         title: '⚠️ Ada Error dalam Auto Status',

@@ -12,7 +12,7 @@ interface UseWebSocketOptions {
   onMessage?: (message: WebSocketMessage) => void;
   onConnect?: () => void;
   onDisconnect?: () => void;
-  onError?: (error: any) => void;
+  onError?: (error: WebSocketError) => void;
 }
 
 interface WebSocketState {
@@ -63,7 +63,7 @@ export function useWebSocketRealtime(options: UseWebSocketOptions = {}) {
   }, []);
 
   // Send message
-  const sendMessage = useCallback((type: string, payload: any) => {
+  const sendMessage = useCallback((type: string, payload: Record<string, any>) => {
     wsClient.current.send(type, payload);
   }, []);
 
@@ -91,7 +91,7 @@ export function useWebSocketRealtime(options: UseWebSocketOptions = {}) {
       onConnect?.();
     };
 
-    const handleDisconnect = (data: any) => {
+    const handleDisconnect = (data: DisconnectData) => {
       setState(prev => ({
         ...prev,
         isConnected: false,
@@ -103,7 +103,7 @@ export function useWebSocketRealtime(options: UseWebSocketOptions = {}) {
       onDisconnect?.();
     };
 
-    const handleError = (data: any) => {
+    const handleError = (data: WebSocketError) => {
       setState(prev => ({
         ...prev,
         error: data.error?.message || 'WebSocket error',
@@ -113,7 +113,7 @@ export function useWebSocketRealtime(options: UseWebSocketOptions = {}) {
       onError?.(data.error);
     };
 
-    const handleMessage = (data: any) => {
+    const handleMessage = (data: WebSocketMessage) => {
       setState(prev => ({
         ...prev,
         lastMessage: {
