@@ -536,7 +536,7 @@ export default function AdminDashboardGrouped() {
         title: "Tema Berhasil Disimpan! 🎨",
         description: "Perubahan tema telah diterapkan ke seluruh website.",
       });
-    } catch (error) {
+    } catch {
       toast({
         title: "Gagal Menyimpan Tema",
         description: "Terjadi kesalahan saat menyimpan tema.",
@@ -579,7 +579,7 @@ export default function AdminDashboardGrouped() {
         title: "Pengaturan Berhasil Disimpan! ⚙️",
         description: "Konfigurasi website telah diperbarui.",
       });
-    } catch (error) {
+    } catch {
       toast({
         title: "Gagal Menyimpan Pengaturan",
         description: "Terjadi kesalahan saat menyimpan pengaturan.",
