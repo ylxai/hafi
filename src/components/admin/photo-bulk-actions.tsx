@@ -12,8 +12,7 @@ import {
   CheckSquare,
   Square,
   Loader2,
-  FolderOpen,
-  Image
+  FolderOpen
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
