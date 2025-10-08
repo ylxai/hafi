@@ -6,7 +6,7 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -77,7 +77,6 @@ function LoginForm() {
   const [success, setSuccess] = useState('');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   
-  const _router = useRouter(); // Prefix with underscore to indicate intentionally unused
   const searchParams = useSearchParams();
 
   // Clear error when user starts typing

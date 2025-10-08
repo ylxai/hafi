@@ -40,7 +40,7 @@ export async function DELETE(request: NextRequest) {
           await database.deletePhoto(fileId);
           deletedCount++;
           console.log(`✅ Deleted file: ${fileId}`);
-        } catch (deleteError) {
+        } catch {
           errors.push(`File not found: ${fileId}`);
         }
       } catch (error) {

@@ -59,7 +59,7 @@ export default function ModernAdminDashboard() {
   const [selectedEventPhotosForLightbox, setSelectedEventPhotosForLightbox] = useState<any[]>([]);
 
   // Fetch admin stats
-  const { data: stats, isLoading: statsLoading } = useQuery<Stats>({
+  const { data: stats } = useQuery<Stats>({
     queryKey: ['/api/admin/stats'],
     queryFn: async () => {
       const response = await apiRequest("GET", "/api/admin/stats");
@@ -70,7 +70,7 @@ export default function ModernAdminDashboard() {
   });
 
   // Fetch events
-  const { data: events = [], isLoading: eventsLoading } = useQuery<Event[]>({
+  const { data: events = [] } = useQuery<Event[]>({
     queryKey: ['/api/admin/events'],
     queryFn: async () => {
       const response = await apiRequest("GET", "/api/admin/events");
@@ -336,7 +336,7 @@ export default function ModernAdminDashboard() {
         description: "Foto telah dihapus dari galeri event.",
       });
     },
-    onError: (error: any, photoId) => {
+    onError: (error: any) => {
       // Revert lightbox state if delete failed
       queryClient.refetchQueries({ queryKey: ['/api/admin/photos/event', selectedEventForPhotos] });
       
@@ -404,11 +404,6 @@ export default function ModernAdminDashboard() {
     }
   };
 
-  const handleCreateNewEvent = () => {
-    setEditingEvent(null);
-    setCreatedEvent(null);
-    setIsEventFormOpen(true);
-  };
 
   const handleCreateNewEventSection = () => {
     setActiveSection('events-create');

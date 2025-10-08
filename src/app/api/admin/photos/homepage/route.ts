@@ -1,7 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { database } from '@/lib/database';
 import { directR2Uploader } from '@/lib/direct-r2-uploader';
-import { uploadFile, generateFilePath } from '@/lib/supabase';
 
 // Configure API route for large file uploads
 export const runtime = 'nodejs';

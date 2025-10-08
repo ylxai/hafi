@@ -104,7 +104,7 @@ export default function AdminDashboardGrouped() {
   
   // Appearance management states
   const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(false);
-  const [_currentTheme, setCurrentTheme] = useState(''); // Prefixed unused variable
+  const [, setCurrentTheme] = useState('');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   
   // Settings management states
@@ -135,7 +135,7 @@ export default function AdminDashboardGrouped() {
 
   // All hooks must be called before conditional returns
   // Fetch admin stats
-  const { data: stats, isLoading: _statsLoading } = useQuery<Stats>({
+  const { data: stats } = useQuery<Stats>({
     queryKey: ['/api/admin/stats'],
     queryFn: async () => {
       const response = await apiRequest("GET", "/api/admin/stats");
