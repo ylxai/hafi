@@ -30,17 +30,17 @@ Tidak ada perubahan kritis yang diperlukan di sini. Konfigurasi Anda sudah sanga
 
 Di area ini, ada satu perubahan krusial yang sangat disarankan.
 
--   **Express.js (REKOMENDASI KRUSIAL):**
-    -   **Versi Saat Ini:** `^5.1.0` (Beta)
-    -   **Rekomendasi:** **Ganti ke `^4.19.2`**.
-    -   **Alasan:** Menggunakan versi **beta** di lingkungan produksi sangat tidak disarankan karena berisiko tinggi terhadap stabilitas dan bug yang belum ditemukan. Seri `4.x` adalah versi yang sudah matang, didukung penuh, dan terbukti andal selama bertahun-tahun.
+-   **Express.js (UPDATE: INFORMASI DIPERBAIKI):**
+    -   **Versi Saat Ini:** `^5.1.0` (STABLE)
+    -   **Rekomendasi:** **Pertahankan `^5.1.0`**.
+    -   **Alasan:** ~~Informasi sebelumnya salah~~ - Express 5.1.0 adalah **LATEST STABLE RELEASE**, bukan beta. Versi ini sudah production-ready dan memberikan performa yang lebih baik dibanding 4.x series. Verifikasi: `npm view express dist-tags` menunjukkan 5.1.0 sebagai 'latest'.
 
 -   **Supabase Client (`@supabase/supabase-js`):**
-    -   **Rekomendasi:** Update ke versi minor terbaru (misalnya, `^2.47.0` atau yang lebih baru).
+    -   **Status:** ✅ **SUDAH DIUPDATE ke `^2.74.0`** (dari 2.45.4)
     -   **Alasan:** Mendapatkan perbaikan bug, patch keamanan, dan fitur terbaru langsung dari tim Supabase.
 
 -   **Socket.IO:**
-    -   **Rekomendasi:** Update ke versi patch terbaru (misalnya, `^4.8.2` atau yang lebih baru).
+    -   **Status:** ✅ **SUDAH DIUPDATE ke `^4.8.1`** (latest stable)
     -   **Alasan:** Perbaikan bug dan keamanan untuk koneksi real-time yang lebih andal.
 
 ---
@@ -70,11 +70,11 @@ Berikut adalah cuplikan yang bisa Anda gunakan sebagai panduan untuk memperbarui
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
 
-    "@supabase/supabase-js": "^2.47.0", // REKOMENDASI: Update ke versi terbaru
-    "socket.io": "^4.8.2",             // REKOMENDASI: Update ke versi patch terbaru
-    "socket.io-client": "^4.8.2",     // REKOMENDASI: Update ke versi patch terbaru
+    "@supabase/supabase-js": "^2.74.0", // ✅ UPDATED: Latest stable version
+    "socket.io": "^4.8.1",             // ✅ UPDATED: Latest stable version  
+    "socket.io-client": "^4.8.1",     // ✅ UPDATED: Latest stable version
 
-    "express": "^4.19.2",             // KRUSIAL: Ganti dari versi 5.x (beta) ke 4.x yang stabil
+    "express": "^5.1.0",             // ✅ VERIFIED: Latest stable (not beta as previously stated)
 
     "tailwindcss": "^3.4.17"
     // ...dependensi lainnya
@@ -88,9 +88,20 @@ Berikut adalah cuplikan yang bisa Anda gunakan sebagai panduan untuk memperbarui
 }
 ```
 
-### Langkah-langkah Pembaruan
+### 📦 UPDATE: Package Manager Migration
+
+**PENTING:** Proyek ini telah bermigrasi dari **pnpm** ke **Bun** untuk performa yang lebih baik.
+
+### Langkah-langkah Pembaruan (Updated untuk Bun)
 
 1.  **Edit `package.json`:** Sesuaikan versi dependensi di file `package.json` Anda sesuai panduan di atas.
-2.  **Hapus Lock File:** Hapus file `pnpm-lock.yaml` untuk memastikan `pnpm` membuat resolusi dependensi yang baru.
-3.  **Instal Ulang:** Jalankan `pnpm install` dari terminal Anda.
-4.  **Verifikasi:** Lakukan pengujian menyeluruh pada aplikasi Anda secara lokal (`pnpm run dev`) dan pastikan proses build produksi berhasil (`pnpm run build`).
+2.  **Hapus Lock File:** Hapus file `bun.lock` untuk memastikan `bun` membuat resolusi dependensi yang baru.
+3.  **Instal Ulang:** Jalankan `bun install` dari terminal Anda.
+4.  **Verifikasi:** Lakukan pengujian menyeluruh pada aplikasi Anda secara lokal (`bun dev`) dan pastikan proses build produksi berhasil (`bun run build`).
+
+### Package Manager Priority
+1. **bun** (preferred) - Native performance, faster installation
+2. **pnpm** (fallback) - Backward compatibility
+3. **npm** (last resort) - Universal compatibility
+
+**Catatan:** Semua deployment scripts sudah diupdate untuk menggunakan bun sebagai package manager utama.

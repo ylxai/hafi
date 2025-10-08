@@ -810,8 +810,8 @@ async function integrateExternalWebSocket() {
     console.log('\n📝 Next steps:');
     console.log('   1. Test connection: node scripts/test-external-websocket.js');
     console.log('   2. Setup environment VPS: node scripts/setup-external-websocket.js (atau atur .env manual)');
-    console.log('   3. Start development: pnpm dev');
-    console.log('   4. Deploy to VPS: pnpm build && pm2 restart ecosystem.config.js');
+    console.log('   3. Start development: bun dev');
+    console.log('   4. Deploy to VPS: bun run build && pm2 restart ecosystem.config.js');
     
     console.log('\n🔧 Integration Features:');
     console.log('   ✅ Smart WebSocket connection management');
