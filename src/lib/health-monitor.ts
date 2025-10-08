@@ -1,7 +1,7 @@
 // 🏥 Health Monitor System for HafiPortrait
 // Comprehensive system health monitoring with real-time metrics
 
-import { alertManager, createSystemAlert, createPerformanceAlert, createSecurityAlert } from './alert-manager';
+import { createSystemAlert, createPerformanceAlert } from './alert-manager';
 
 export interface HealthCheck {
   name: string;

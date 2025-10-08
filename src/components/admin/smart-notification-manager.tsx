@@ -26,7 +26,6 @@ export function SmartNotificationManager({
   });
 
   const {
-    notifications,
     triggerStatusChange,
     triggerAutoStatus,
     showSuccess,

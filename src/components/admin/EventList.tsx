@@ -8,7 +8,6 @@ import {
   QrCode, 
   ExternalLink, 
   Calendar,
-  Download,
   Archive,
   RefreshCw,
   CheckCircle,
