@@ -3,9 +3,9 @@ module.exports = {
     {
       name: 'hafiportrait-app',
       script: '/usr/local/bin/bun',
-      args: 'start',
+      args: 'run start',
       cwd: '/home/ubuntu/hafiportrait',
-      exec_mode: 'fork',
+      exec_mode: 'cluster',
       instances: 1,
       autorestart: true,
       watch: false,

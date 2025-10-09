@@ -96,7 +96,7 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
       // Prepare FormData for batch upload
       const formData = new FormData();
       formData.append('uploaderName', uploaderName.trim() || 'Anonim');
-      formData.append('albumName', albumName);
+      formData.append('albumName', 'Photos');
 
       // Add all valid files to FormData
       validFiles.forEach((file, index) => {

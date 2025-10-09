@@ -69,7 +69,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     console.log(`📸 Starting batch upload: ${files.length} files for event ${eventId}`);
 
     // Validate album name
-    if (!['Official', 'Tamu', 'Bridesmaid'].includes(albumName)) {
+    if (!['Photos', 'Official', 'Tamu', 'Bridesmaid'].includes(albumName)) {
       return NextResponse.json({ message: 'Invalid album name' }, { status: 400 });
     }
 

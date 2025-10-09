@@ -529,7 +529,7 @@ export function MediaEventsSection({
   onPhotoClick?: (index: number, albumPhotos: PhotoData[]) => void;
   onPhotoDelete?: (photoId: string) => void;
 }) {
-  const [selectedAlbum, setSelectedAlbum] = useState("Official");
+  const [selectedAlbum, setSelectedAlbum] = useState("Photos");
   const [isUploadOpen, setIsUploadOpen] = useState(false);
 
   const [uploadProgress, setUploadProgress] = useState<{[key: string]: number}>({});
@@ -669,6 +669,7 @@ export function MediaEventsSection({
                 onChange={(e) => setSelectedAlbum(e.target.value)}
                 className="w-full px-3 py-2 border rounded-md mt-1"
               >
+                <option value="Photos">Photos</option>
                 <option value="Official">Official</option>
                 <option value="Tamu">Tamu</option>
                 <option value="Bridesmaid">Bridesmaid</option>
@@ -765,7 +766,7 @@ export function MediaEventsSection({
             </div>
           ) : eventPhotos.length > 0 ? (
             <div className="space-y-6">
-              {["Official", "Tamu", "Bridesmaid"].map(albumName => {
+              {["Photos", "Official", "Tamu", "Bridesmaid"].map(albumName => {
                 const albumPhotos = eventPhotos.filter((photo: PhotoData) => photo.album_name === albumName);
                 if (albumPhotos.length === 0) return null;
                 
