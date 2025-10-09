@@ -28,78 +28,100 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [uploadProgress, setUploadProgress] = useState<{[key: string]: number}>({});
 
-  // Multiple photo upload mutation with mobile optimization
+  // Multiple photo upload mutation with batch API
   const uploadPhotosMutation = useMutation({
     mutationFn: async (files: File[]) => {
-      const results = [];
-      const errors = [];
-      
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const fileKey = `${file.name}-${i}`;
+      // Pre-validate files
+      const maxSize = isMobile ? 30 * 1024 * 1024 : 50 * 1024 * 1024;
+      const validFiles = [];
+      const preErrors = [];
+
+      files.forEach((file, index) => {
+        const fileKey = `${file.name}-${index}`;
         
-          // Validasi file
-          if (!file.type.startsWith('image/')) {
-            throw new Error(`${file.name}: Hanya file gambar yang diperbolehkan`);
-          }
-
-          // Mobile-specific file size limit
-          const maxSize = isMobile ? 30 * 1024 * 1024 : 50 * 1024 * 1024;
-          if (file.size > maxSize) {
-            const maxSizeText = isMobile ? '30MB' : '50MB';
-            throw new Error(`${file.name}: Ukuran file maksimal ${maxSizeText}`);
-          }
-
-          // Update progress to 10%
-          setUploadProgress(prev => ({ ...prev, [fileKey]: 10 }));
-
-          const formData = new FormData();
-          formData.append('file', file);
-          formData.append('uploaderName', uploaderName.trim() || 'Anonim');
-          formData.append('albumName', albumName);
-
-          // Mobile optimization: Add connection quality detection
-          if (isMobile) {
-            const connection = (navigator as never).connection;
-            if (connection) {
-              formData.append('connectionType', connection.effectiveType || 'unknown');
-              formData.append('downlink', connection.downlink?.toString() || '0');
-            }
-          }
-
-          // Update progress to 50%
-          setUploadProgress(prev => ({ ...prev, [fileKey]: 50 }));
-
-          const response = await apiRequest(
-            'POST',
-            `/api/events/${eventId}/photos`,
-            formData
-          );
-
-          if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            throw new Error(`${file.name}: ${errorData.message || 'Upload gagal'}`);
-          }
-
-          const result = await response.json();
-          
-          // Update progress to 100%
-          setUploadProgress(prev => ({ ...prev, [fileKey]: 100 }));
-          
-          results.push({ file: file.name, result });
-          
-        } catch (error) {
+        // Validasi file
+        if (!file.type.startsWith('image/')) {
+          preErrors.push({ file: file.name, error: 'Hanya file gambar yang diperbolehkan' });
           setUploadProgress(prev => ({ ...prev, [fileKey]: -1 }));
-          errors.push({ file: file.name, error: error instanceof Error ? error.message : 'Unknown error' });
+          return;
         }
-        
-        // Small delay between uploads
-        if (i < files.length - 1) {
-          await new Promise(resolve => setTimeout(resolve, 500));
+
+        // Mobile-specific file size limit
+        if (file.size > maxSize) {
+          const maxSizeText = isMobile ? '30MB' : '50MB';
+          preErrors.push({ file: file.name, error: `Ukuran file maksimal ${maxSizeText}` });
+          setUploadProgress(prev => ({ ...prev, [fileKey]: -1 }));
+          return;
+        }
+
+        validFiles.push(file);
+        // Set initial progress
+        setUploadProgress(prev => ({ ...prev, [fileKey]: 10 }));
+      });
+
+      if (validFiles.length === 0) {
+        return { results: [], errors: preErrors };
+      }
+
+      // Prepare FormData for batch upload
+      const formData = new FormData();
+      formData.append('uploaderName', uploaderName.trim() || 'Anonim');
+      formData.append('albumName', albumName);
+
+      // Add all valid files to FormData
+      validFiles.forEach((file, index) => {
+        formData.append(`file${index}`, file);
+        const fileKey = `${file.name}-${index}`;
+        setUploadProgress(prev => ({ ...prev, [fileKey]: 30 }));
+      });
+
+      // Mobile optimization: Add connection quality detection
+      if (isMobile) {
+        const connection = (navigator as never).connection;
+        if (connection) {
+          formData.append('connectionType', connection.effectiveType || 'unknown');
+          formData.append('downlink', connection.downlink?.toString() || '0');
         }
       }
+
+      // Update progress to 50% for all files
+      validFiles.forEach((file, index) => {
+        const fileKey = `${file.name}-${index}`;
+        setUploadProgress(prev => ({ ...prev, [fileKey]: 50 }));
+      });
+
+      const response = await apiRequest(
+        'POST',
+        `/api/events/${eventId}/photos/batch`,
+        formData
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        // Mark all files as failed
+        validFiles.forEach((file, index) => {
+          const fileKey = `${file.name}-${index}`;
+          setUploadProgress(prev => ({ ...prev, [fileKey]: -1 }));
+        });
+        throw new Error(errorData.message || 'Batch upload gagal');
+      }
+
+      const batchResult = await response.json();
       
-      return { results, errors };
+      // Update progress based on API results
+      validFiles.forEach((file, index) => {
+        const fileKey = `${file.name}-${index}`;
+        const wasSuccessful = batchResult.results?.some((r: any) => r.file === file.name);
+        setUploadProgress(prev => ({ 
+          ...prev, 
+          [fileKey]: wasSuccessful ? 100 : -1 
+        }));
+      });
+
+      return {
+        results: batchResult.results || [],
+        errors: [...preErrors, ...(batchResult.errors || [])]
+      };
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/events', eventId, 'photos'] });
@@ -297,7 +319,7 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
             variant="outline"
             size="sm"
             onClick={() => setUploaderName("")}
-            disabled={uploadPhotoMutation.isPending || disabled}
+            disabled={uploadPhotosMutation.isPending || disabled}
             className="px-3 h-10"
           >
             ✕
