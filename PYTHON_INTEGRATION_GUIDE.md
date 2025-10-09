@@ -193,7 +193,7 @@ def get_events_from_database(connection_string):
             conn.close()
 
 # Usage (requires database credentials)
-# events = get_events_from_database("postgresql://user:pass@host:port/db")
+# events = get_events_from_supabase()  # Uses Supabase API instead of direct PostgreSQL
 ```
 
 #### **Method 4: Extract from URL**
