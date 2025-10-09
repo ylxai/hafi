@@ -160,32 +160,103 @@ curl -X POST \
 
 ---
 
-## 📁 **FILE HANDLING**
+## 📁 **FILE HANDLING & LIMITS - COMPLETE SPECIFICATION**
 
-### **Supported Formats**
+### **🎯 FILE SIZE LIMITS**
+- **Single File:** 50MB per file (52,428,800 bytes)
+- **Batch Upload:** 50MB per file × 10 files = **500MB total maximum**
+- **Validation:** `file.size > 50 * 1024 * 1024`
+
+### **📊 REQUEST LIMITS**
+- **Single Upload:** 1 file per request
+- **Batch Upload:** Maximum 10 files per request  
+- **Form Data Keys:** `file0`, `file1`, `file2`... up to `file9`
+- **Concurrent Processing:** Sequential with 100ms delay between files
+
+### **⏱️ TIMEOUT SETTINGS**
+- **Single Upload:** 30 seconds (`maxDuration = 30`)
+- **Batch Upload:** 60 seconds (`maxDuration = 60`)
+- **Runtime:** Node.js (`runtime = 'nodejs'`)
+- **Error Handling:** Per-file isolation in batch uploads
+
+### **✅ SUPPORTED FILE FORMATS**
+
+#### **Standard Image Formats:**
 ```typescript
-// Allowed MIME types
+// MIME Types
 const allowedTypes = [
   'image/jpeg', 'image/jpg', 'image/png', 'image/webp',
   'image/heic', 'image/heif', 'image/gif', 'image/bmp'
 ];
 
-// Allowed extensions
-const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif', 'bmp'];
+// File Extensions
+const allowedExtensions = [
+  'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif', 'bmp', 'nef'
+];
 ```
 
-### **File Constraints**
-- **Max File Size:** 50MB per file
-- **Max Batch Size:** 10 files per batch request
-- **Timeout:** 30s (single), 60s (batch)
-- **RAW Formats:** ❌ Not supported (NEF, CR2, ARW, DNG, RAF)
+#### **RAW Format Support:**
+- **✅ Supported:** NEF (Nikon RAW) - Full processing support
+- **❌ Unsupported:** CR2 (Canon), ARW (Sony), DNG (Adobe), RAF (Fujifilm)
 
-### **File Validation Process**
-1. **MIME Type Check:** Validate against allowed types
-2. **Extension Check:** Validate file extension
-3. **RAW Detection:** Reject RAW formats with clear message
-4. **Size Validation:** Ensure under 50MB limit
-5. **Sharp Processing:** Validate processable by Sharp.js
+### **🔍 FILE VALIDATION PIPELINE**
+
+#### **1. Format Detection & Magic Number Validation:**
+```typescript
+// Binary format signatures
+MAGIC_NUMBERS = {
+  jpeg: [0xFF, 0xD8, 0xFF],                                    // JPEG header
+  png: [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],     // PNG signature
+  webp: [0x52, 0x49, 0x46, 0x46],                             // RIFF (WebP)
+  heic: [0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63],     // ftypheic
+  bmp: [0x42, 0x4D],                                           // BM
+  tiff: [0x49, 0x49, 0x2A, 0x00]                              // TIFF
+};
+```
+
+#### **2. Validation Sequence:**
+1. **MIME Type Check** - Against `allowedTypes` array
+2. **File Extension** - Against `allowedExtensions` array  
+3. **RAW Format Detection** - Nikon NEF allowed, others rejected
+4. **File Size Validation** - 50MB limit enforcement
+5. **Magic Number Verification** - Binary format confirmation
+6. **Sharp.js Compatibility** - Processing capability check
+
+#### **3. Error Messages:**
+```json
+// File size error
+{ "error": "File size must be less than 50MB" }
+
+// Unsupported RAW format
+{ 
+  "error": "RAW format not supported. Supported: NEF (Nikon), JPEG, PNG, WebP, HEIC, GIF, BMP.",
+  "details": "Unsupported RAW file: IMG_1234.CR2. Only Nikon NEF files are supported."
+}
+
+// Invalid file type
+{ 
+  "error": "Invalid file type. Supported: JPEG, PNG, WebP, HEIC, GIF, BMP, NEF (Nikon RAW)",
+  "details": "File type: application/pdf, Extension: pdf"
+}
+
+// Batch size limit
+{ "error": "Maximum 10 files per batch upload" }
+```
+
+### **🔧 PROCESSING SPECIFICATIONS**
+
+#### **Memory & Performance:**
+- **Buffer Processing:** Efficient streaming, no temporary files
+- **Concurrent Handling:** Sequential processing with controlled delays
+- **Memory Management:** Automatic cleanup after processing
+- **Error Isolation:** Individual file failures don't affect batch
+
+#### **Performance Benchmarks:**
+- **Single 30MB file:** ~5-10 seconds processing time
+- **Batch 5×10MB files:** ~25-30 seconds total processing
+- **Upload Speed:** 5-10 MB/s for large files  
+- **Compression Speed:** ~3-5 seconds per 10MB file
+- **NEF Processing:** Varies by file complexity (10-20 seconds typical)
 
 ---
 

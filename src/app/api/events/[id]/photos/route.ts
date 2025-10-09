@@ -51,25 +51,32 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       'image/heic', 'image/heif', 'image/gif', 'image/bmp'
     ];
 
-    const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif', 'bmp'];
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif', 'bmp', 'nef'];
     const fileExtension = file.name.toLowerCase().split('.').pop() || '';
 
     const isValidType = allowedTypes.includes(file.type) || allowedExtensions.includes(fileExtension);
 
-    // Check for RAW formats and reject them with clear message
-    const rawExtensions = ['nef', 'cr2', 'arw', 'dng', 'raf'];
-    const rawMimeTypes = ['image/x-nikon-nef', 'image/x-canon-cr2', 'image/x-sony-arw', 'image/x-adobe-dng', 'image/x-fuji-raf'];
+    // Check for unsupported RAW formats (support Nikon NEF, reject others)
+    const unsupportedRawExtensions = ['cr2', 'arw', 'dng', 'raf'];
+    const unsupportedRawMimeTypes = ['image/x-canon-cr2', 'image/x-sony-arw', 'image/x-adobe-dng', 'image/x-fuji-raf'];
     
-    if (rawExtensions.includes(fileExtension) || rawMimeTypes.includes(file.type)) {
+    if (unsupportedRawExtensions.includes(fileExtension) || unsupportedRawMimeTypes.includes(file.type)) {
       return NextResponse.json({ 
-        message: 'RAW format not supported. Please convert to JPEG, PNG, or WebP first.',
-        details: `RAW file detected: ${file.name}. Use photo editing software to export as JPEG/PNG.`
+        message: 'RAW format not supported. Supported: NEF (Nikon), JPEG, PNG, WebP, HEIC, GIF, BMP.',
+        details: `Unsupported RAW file: ${file.name}. Only Nikon NEF files are supported.`
       }, { status: 400 });
+    }
+
+    // Handle Nikon RAW files
+    const isNikonRAW = fileExtension === 'nef' || file.type === 'image/x-nikon-nef';
+    if (isNikonRAW) {
+      console.log(`📸 Nikon RAW detected: ${file.name}`);
+      // NEF will be processed by Sharp.js (if supported) or fallback to original
     }
 
     if (!isValidType) {
       return NextResponse.json({ 
-        message: 'Invalid file type. Supported: JPEG, PNG, WebP, HEIC, GIF, BMP',
+        message: 'Invalid file type. Supported: JPEG, PNG, WebP, HEIC, GIF, BMP, NEF (Nikon RAW)',
         details: `File type: ${file.type}, Extension: ${fileExtension}`
       }, { status: 400 });
     }
