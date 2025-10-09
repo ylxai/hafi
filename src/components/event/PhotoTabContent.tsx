@@ -31,6 +31,8 @@ export default function PhotoTabContent({
 
   const getAlbumDescription = (album: string) => {
     switch (album) {
+      case "Photos":
+        return "Galeri foto dari acara ini";
       case "Official":
         return "Foto resmi dari fotografer acara";
       case "Tamu":
