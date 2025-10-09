@@ -16,6 +16,36 @@ interface PhotoUploadFormProps {
   disabled?: boolean;
 }
 
+interface UploadResult {
+  file: string;
+  result: {
+    id: string;
+    url: string;
+    storage_tier?: string;
+    tier?: string;
+    [key: string]: unknown;
+  };
+}
+
+interface UploadError {
+  file: string;
+  error: string;
+}
+
+interface BatchUploadResponse {
+  success: boolean;
+  results: UploadResult[];
+  errors: UploadError[];
+  summary: {
+    total: number;
+    successful: number;
+    failed: number;
+    eventId: string;
+    albumName: string;
+    uploaderName: string;
+  };
+}
+
 export default function PhotoUploadForm({ eventId, albumName, disabled = false }: PhotoUploadFormProps) {
   const { toast } = useToast();
   const notifications = useUnifiedNotifications();
@@ -60,7 +90,7 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
       });
 
       if (validFiles.length === 0) {
-        return { results: [], errors: preErrors };
+        return { results: [], errors: preErrors } as { results: UploadResult[]; errors: UploadError[] };
       }
 
       // Prepare FormData for batch upload
@@ -106,12 +136,12 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
         throw new Error(errorData.message || 'Batch upload gagal');
       }
 
-      const batchResult = await response.json();
+      const batchResult = await response.json() as BatchUploadResponse;
       
       // Update progress based on API results
       validFiles.forEach((file, index) => {
         const fileKey = `${file.name}-${index}`;
-        const wasSuccessful = batchResult.results?.some((r: any) => r.file === file.name);
+        const wasSuccessful = batchResult.results?.some((result) => result.file === file.name);
         setUploadProgress(prev => ({ 
           ...prev, 
           [fileKey]: wasSuccessful ? 100 : -1 
@@ -121,7 +151,7 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
       return {
         results: batchResult.results || [],
         errors: [...preErrors, ...(batchResult.errors || [])]
-      };
+      } as { results: UploadResult[]; errors: UploadError[] };
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/events', eventId, 'photos'] });
