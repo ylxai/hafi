@@ -2,9 +2,10 @@ module.exports = {
   apps: [
     {
       name: 'hafiportrait-app',
-      script: 'bun',
+      script: '/usr/local/bin/bun',
       args: 'start',
-      exec_mode: 'cluster',
+      cwd: '/home/ubuntu/hafiportrait',
+      exec_mode: 'fork',
       instances: 1,
       autorestart: true,
       watch: false,
@@ -28,6 +29,7 @@ module.exports = {
       name: 'hafiportrait-socketio',
       script: 'node',
       args: 'socketio-server.js',
+      cwd: '/home/ubuntu/hafiportrait',
       instances: 1,
       autorestart: true,
       watch: false,

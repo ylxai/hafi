@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
-import { database } from '@/lib/database';
+import { supabaseAdmin } from '@/lib/supabase';
 
 export async function GET() {
   try {
-    const { data: users, error } = await database
-      .from('users')
-      .select('id, username, email, role, created_at')
-      .eq('role', 'admin');
+    const { data: users, error } = await supabaseAdmin
+      .from('admin_users')
+      .select('id, username, email, role, created_at');
 
     if (error) {
       return NextResponse.json({ 
