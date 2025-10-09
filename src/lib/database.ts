@@ -577,7 +577,7 @@ class DatabaseService {
     return true;
   }
 
-  async uploadEventPhoto(eventId: string, file: File, uploaderName: string = 'Anonymous', albumName: string = 'Tamu'): Promise<Photo> {
+  async uploadEventPhoto(eventId: string, file: File, uploaderName: string = 'Anonymous', albumName: string = 'Photos'): Promise<Photo> {
     // Validate eventId exists
     await this.validateEventAccess(eventId);
 

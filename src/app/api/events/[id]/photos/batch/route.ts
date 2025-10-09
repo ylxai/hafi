@@ -45,7 +45,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // Get all files from FormData
     const files: File[] = [];
     const uploaderName = formData.get('uploaderName') as string || 'Anonymous';
-    const albumName = formData.get('albumName') as string || 'Tamu';
+    const albumName = formData.get('albumName') as string || 'Photos';
 
     // Extract all files from FormData (supports multiple files with same key)
     for (const [key, value] of formData.entries()) {
@@ -68,9 +68,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     console.log(`📸 Starting batch upload: ${files.length} files for event ${eventId}`);
 
-    // Validate album name
-    if (!['Photos', 'Official', 'Tamu', 'Bridesmaid'].includes(albumName)) {
-      return NextResponse.json({ message: 'Invalid album name' }, { status: 400 });
+    // Validate album name - only Photos allowed
+    if (albumName !== 'Photos') {
+      return NextResponse.json({ message: 'Only Photos album is supported' }, { status: 400 });
     }
 
     const results: BatchUploadResult['results'] = [];
@@ -130,8 +130,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           uploaderName,
           albumName,
           compression: {
-            quality: albumName === 'Official' ? 95 : 90, // Higher quality for Official photos
-            maxWidth: albumName === 'Official' ? 3000 : 2400
+            quality: 90,      // Standard quality for Photos album
+            maxWidth: 2400    // Optimized for web display
           }
         });
 

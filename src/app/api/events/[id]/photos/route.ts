@@ -35,7 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const formData = await request.formData();
     const file = formData.get('file') as File || formData.get('photo') as File;
     const uploaderName = formData.get('uploaderName') as string || 'Anonymous';
-    const albumName = formData.get('albumName') as string || 'Tamu';
+    const albumName = formData.get('albumName') as string || 'Photos';
 
     if (!eventId) {
       return NextResponse.json({ message: 'Event ID is required' }, { status: 400 });
@@ -79,9 +79,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ message: 'File size must be less than 50MB' }, { status: 400 });
     }
 
-    // Validate album name
-    if (!['Photos', 'Official', 'Tamu', 'Bridesmaid'].includes(albumName)) {
-      return NextResponse.json({ message: 'Invalid album name' }, { status: 400 });
+    // Validate album name - only Photos allowed
+    if (albumName !== 'Photos') {
+      return NextResponse.json({ message: 'Only Photos album is supported' }, { status: 400 });
     }
 
     // Upload photo directly to Cloudflare R2
@@ -91,8 +91,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       uploaderName,
       albumName,
       compression: {
-        quality: albumName === 'Official' ? 95 : 90, // Higher quality for Official photos
-        maxWidth: albumName === 'Official' ? 3000 : 2400
+        quality: 90,      // Standard quality for Photos album
+        maxWidth: 2400    // Optimized for web display
       }
     });
 
