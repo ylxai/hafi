@@ -60,9 +60,9 @@ export default function EventPage() {
     copyToClipboard,
   } = useEventActions(id);
 
-  // Photo filtering for lightbox (now only showing "Official" photos)
+  // Photo filtering for lightbox (now only showing "Photos" photos)
   const filteredPhotos = useMemo(() => {
-    return photos?.filter((p) => p.album_name === "Official") || [];
+    return photos?.filter((p) => p.album_name === "Photos") || [];
   }, [photos]);
 
   // Event handlers with useCallback for performance optimization
@@ -107,7 +107,7 @@ export default function EventPage() {
       label: "Photos",
       content: (
         <PhotoTab
-          albumName="Official"
+          albumName="Photos"
           eventId={id}
           photos={photos || []}
           isLoading={photosLoading}
