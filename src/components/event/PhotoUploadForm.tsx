@@ -24,81 +24,138 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
   
   // Upload states
   const [uploaderName, setUploaderName] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const [uploadProgress, setUploadProgress] = useState<{[key: string]: number}>({});
 
-  // Photo upload mutation with mobile optimization
-  const uploadPhotoMutation = useMutation({
-    mutationFn: async (file: File) => {
-      // Validasi file
-      if (!file.type.startsWith('image/')) {
-        throw new Error('Hanya file gambar yang diperbolehkan');
-      }
+  // Multiple photo upload mutation with mobile optimization
+  const uploadPhotosMutation = useMutation({
+    mutationFn: async (files: File[]) => {
+      const results = [];
+      const errors = [];
+      
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const fileKey = `${file.name}-${i}`;
+        
+          // Validasi file
+          if (!file.type.startsWith('image/')) {
+            throw new Error(`${file.name}: Hanya file gambar yang diperbolehkan`);
+          }
 
-      // Mobile-specific file size limit
-      const maxSize = isMobile ? 30 * 1024 * 1024 : 50 * 1024 * 1024; // 30MB for mobile, 50MB for desktop
-      if (file.size > maxSize) {
-        const maxSizeText = isMobile ? '30MB' : '50MB';
-        throw new Error(`Ukuran file maksimal ${maxSizeText}`);
-      }
+          // Mobile-specific file size limit
+          const maxSize = isMobile ? 30 * 1024 * 1024 : 50 * 1024 * 1024;
+          if (file.size > maxSize) {
+            const maxSizeText = isMobile ? '30MB' : '50MB';
+            throw new Error(`${file.name}: Ukuran file maksimal ${maxSizeText}`);
+          }
 
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('uploaderName', uploaderName.trim() || 'Anonim');
-      formData.append('albumName', albumName);
+          // Update progress to 10%
+          setUploadProgress(prev => ({ ...prev, [fileKey]: 10 }));
 
-      // Mobile optimization: Add connection quality detection
-      if (isMobile) {
-        const connection = (navigator as never).connection;
-        if (connection) {
-          formData.append('connectionType', connection.effectiveType || 'unknown');
-          formData.append('downlink', connection.downlink?.toString() || '0');
+          const formData = new FormData();
+          formData.append('file', file);
+          formData.append('uploaderName', uploaderName.trim() || 'Anonim');
+          formData.append('albumName', albumName);
+
+          // Mobile optimization: Add connection quality detection
+          if (isMobile) {
+            const connection = (navigator as never).connection;
+            if (connection) {
+              formData.append('connectionType', connection.effectiveType || 'unknown');
+              formData.append('downlink', connection.downlink?.toString() || '0');
+            }
+          }
+
+          // Update progress to 50%
+          setUploadProgress(prev => ({ ...prev, [fileKey]: 50 }));
+
+          const response = await apiRequest(
+            'POST',
+            `/api/events/${eventId}/photos`,
+            formData
+          );
+
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(`${file.name}: ${errorData.message || 'Upload gagal'}`);
+          }
+
+          const result = await response.json();
+          
+          // Update progress to 100%
+          setUploadProgress(prev => ({ ...prev, [fileKey]: 100 }));
+          
+          results.push({ file: file.name, result });
+          
+        } catch (error) {
+          setUploadProgress(prev => ({ ...prev, [fileKey]: -1 }));
+          errors.push({ file: file.name, error: error instanceof Error ? error.message : 'Unknown error' });
+        }
+        
+        // Small delay between uploads
+        if (i < files.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 500));
         }
       }
-
-      const response = await apiRequest(
-        'POST',
-        `/api/events/${eventId}/photos`,
-        formData
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Upload gagal');
-      }
-
-      return response.json();
+      
+      return { results, errors };
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/events', eventId, 'photos'] });
       
+      const { results, errors } = data;
       const uploaderDisplayName = uploaderName.trim() || 'Anonim';
-      const fileName = selectedFile?.name || 'File';
-      const tier = data?.storage_tier || data?.tier;
       
-      notifications.upload.success(fileName, tier);
+      // Show success notifications for uploaded files
+      results.forEach(({ file, result }) => {
+        const tier = result?.storage_tier || result?.tier;
+        notifications.upload.success(file, tier);
+      });
       
-      // Reset selected file dan preview
-      handleRemoveSelectedFile();
+      // Show error notifications for failed files
+      errors.forEach(({ file, error }) => {
+        if (error.includes('terlalu besar') || error.includes('50MB')) {
+          notifications.upload.fileTooLarge(file, '50MB');
+        } else if (error.includes('format') || error.includes('gambar')) {
+          notifications.upload.invalidFileType(file);
+        } else {
+          notifications.upload.failed(file, error);
+        }
+      });
+      
+      // Show summary notification
+      if (results.length > 0) {
+        notifications.success(
+          `Upload Selesai`,
+          `${results.length} foto berhasil diupload${errors.length > 0 ? `, ${errors.length} gagal` : ''}`
+        );
+      }
+      
+      // Reset selected files dan preview
+      handleRemoveSelectedFiles();
     },
     onError: (error) => {
-      const fileName = selectedFile?.name || 'File';
       const errorMessage = error instanceof Error ? error.message : "Terjadi kesalahan saat upload";
+      notifications.upload.failed('Multiple files', errorMessage);
       
-      if (errorMessage.includes('terlalu besar') || errorMessage.includes('50MB')) {
-        notifications.upload.fileTooLarge(fileName, '50MB');
-      } else if (errorMessage.includes('format') || errorMessage.includes('gambar')) {
-        notifications.upload.invalidFileType(fileName);
-      } else {
-        notifications.upload.failed(fileName, errorMessage);
-      }
+      // Clear progress on error
+      setUploadProgress({});
     },
   });
 
-  // Fungsi untuk handle file selection
+  // Fungsi untuk handle multiple file selection
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const fileList = event.target.files;
+    if (!fileList || fileList.length === 0) return;
+
+    const files = Array.from(fileList);
+    const maxFiles = 10; // Batasan maksimal 10 files
+
+    if (files.length > maxFiles) {
+      notifications.warning("Terlalu Banyak File", `Maksimal ${maxFiles} foto per upload. ${files.length - maxFiles} file akan diabaikan.`);
+      files.splice(maxFiles);
+    }
 
     // Validasi format file yang lebih lengkap
     const allowedTypes = [
@@ -109,51 +166,112 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
       'image/x-adobe-dng', 'image/x-fuji-raf'
     ];
 
-    if (!allowedTypes.includes(file.type) && !file.name.toLowerCase().match(/\.(nef|cr2|arw|dng|raf)$/)) {
-      notifications.upload.invalidFileType(file.name);
-      return;
-    }
-
-    // Mobile-specific file size check
+    const validFiles = [];
+    const invalidFiles = [];
     const maxSize = isMobile ? 30 * 1024 * 1024 : 50 * 1024 * 1024;
     const maxSizeText = isMobile ? '30MB' : '50MB';
-    
-    if (file.size > maxSize) {
-      notifications.upload.fileTooLarge(file.name, maxSizeText);
+
+    files.forEach(file => {
+      // Validasi format
+      if (!allowedTypes.includes(file.type) && !file.name.toLowerCase().match(/\.(nef|cr2|arw|dng|raf)$/)) {
+        invalidFiles.push({ file: file.name, reason: 'Format tidak didukung' });
+        return;
+      }
+
+      // Validasi ukuran
+      if (file.size > maxSize) {
+        invalidFiles.push({ file: file.name, reason: `Ukuran melebihi ${maxSizeText}` });
+        return;
+      }
+
+      validFiles.push(file);
+    });
+
+    // Show warnings for invalid files
+    if (invalidFiles.length > 0) {
+      invalidFiles.forEach(({ file, reason }) => {
+        notifications.warning("File Diabaikan", `${file}: ${reason}`);
+      });
+    }
+
+    if (validFiles.length === 0) {
+      notifications.error("Tidak Ada File Valid", "Semua file yang dipilih tidak memenuhi kriteria");
       return;
     }
 
-    // Set selected file dan buat preview
-    setSelectedFile(file);
+    // Set selected files dan buat preview URLs
+    setSelectedFiles(validFiles);
     
-    // Buat preview URL untuk gambar
-    if (file.type.startsWith('image/')) {
-      const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
-    }
+    // Buat preview URLs untuk gambar
+    const urls = validFiles.map(file => {
+      if (file.type.startsWith('image/')) {
+        return URL.createObjectURL(file);
+      }
+      return '';
+    }).filter(url => url !== '');
+    
+    setPreviewUrls(urls);
 
-    notifications.info("Foto Dipilih", `${file.name} siap untuk diupload`);
+    notifications.success(
+      "File Dipilih", 
+      `${validFiles.length} foto siap untuk diupload${invalidFiles.length > 0 ? ` (${invalidFiles.length} diabaikan)` : ''}`
+    );
   };
 
   // Fungsi untuk upload foto yang sudah dipilih
-  const handleUploadSelectedFile = () => {
-    if (!selectedFile) return;
+  const handleUploadSelectedFiles = () => {
+    if (selectedFiles.length === 0) return;
     
-    uploadPhotoMutation.mutate(selectedFile);
+    // Clear any existing progress
+    setUploadProgress({});
+    
+    uploadPhotosMutation.mutate(selectedFiles);
   };
 
-  // Fungsi untuk hapus file yang dipilih
-  const handleRemoveSelectedFile = () => {
-    setSelectedFile(null);
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-      setPreviewUrl(null);
-    }
+  // Fungsi untuk hapus semua file yang dipilih
+  const handleRemoveSelectedFiles = () => {
+    setSelectedFiles([]);
+    
+    // Cleanup preview URLs
+    previewUrls.forEach(url => {
+      if (url) URL.revokeObjectURL(url);
+    });
+    setPreviewUrls([]);
+    
+    // Clear upload progress
+    setUploadProgress({});
     
     // Reset input file
     const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
     if (fileInput) {
       fileInput.value = '';
+    }
+  };
+
+  // Fungsi untuk hapus file individual
+  const handleRemoveFile = (index: number) => {
+    const newFiles = [...selectedFiles];
+    const newUrls = [...previewUrls];
+    
+    // Cleanup preview URL
+    if (newUrls[index]) {
+      URL.revokeObjectURL(newUrls[index]);
+    }
+    
+    newFiles.splice(index, 1);
+    newUrls.splice(index, 1);
+    
+    setSelectedFiles(newFiles);
+    setPreviewUrls(newUrls);
+    
+    // Clear progress for removed file
+    const fileName = selectedFiles[index]?.name;
+    if (fileName) {
+      setUploadProgress(prev => {
+        const newProgress = { ...prev };
+        delete newProgress[`${fileName}-${index}`];
+        return newProgress;
+      });
     }
   };
 
@@ -190,7 +308,7 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
       {/* File Selection Button */}
       <label className={`
         block w-full border-2 border-dashed rounded-lg cursor-pointer transition-all duration-200
-        ${uploadPhotoMutation.isPending || disabled
+        ${uploadPhotosMutation.isPending || disabled
           ? 'border-gray-200 bg-gray-50 cursor-not-allowed' 
           : 'border-gray-300 bg-gray-50 hover:bg-gray-100'
         }
@@ -203,7 +321,7 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
             className={`mb-2 transition-colors ${
               isMobile ? 'w-6 h-6' : 'w-5 h-5'
             } ${
-              uploadPhotoMutation.isPending || disabled
+              uploadPhotosMutation.isPending || disabled
                 ? 'text-gray-400' 
                 : albumName === 'Tamu' ? 'text-wedding-rose' : 'text-wedding-sage'
             }`} 
@@ -211,12 +329,12 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
           <p className={`font-medium ${
             isMobile ? 'text-sm' : 'text-xs'
           } ${
-            uploadPhotoMutation.isPending || disabled ? 'text-gray-400' : 'text-gray-700'
+            uploadPhotosMutation.isPending || disabled ? 'text-gray-400' : 'text-gray-700'
           }`}>
-            Pilih Foto
+            Pilih Foto (Multiple)
           </p>
           <p className="text-xs text-gray-500">
-            JPG, PNG, WEBP, HEIC, RAW (maks. {isMobile ? '30MB' : '50MB'})
+            JPG, PNG, WEBP, HEIC, RAW (maks. {isMobile ? '30MB' : '50MB'}) - Maksimal 10 foto
             {isMobile && <span className="block mt-1 text-blue-600">📱 Mobile: Optimized for better upload</span>}
           </p>
         </div>
@@ -225,71 +343,118 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
           accept="image/*,.nef,.cr2,.arw,.dng,.raf"
           onChange={handleFileSelect}
           className="hidden"
-          disabled={uploadPhotoMutation.isPending || disabled}
+          disabled={uploadPhotosMutation.isPending || disabled}
+          multiple
         />
       </label>
 
       {/* Preview dan Upload Button */}
-      {selectedFile && (
+      {selectedFiles.length > 0 && (
         <div className={`border rounded-lg p-3 bg-white ${isMobile ? 'space-y-3' : 'space-y-2'}`}>
-          <div className="flex items-start gap-3">
-            {/* Thumbnail Preview */}
-            {previewUrl && (
-              <div className="flex-shrink-0">
-                <img 
-                  src={previewUrl} 
-                  alt="Preview" 
-                  className={`rounded object-cover ${
-                    isMobile ? 'w-16 h-16' : 'w-12 h-12'
-                  }`}
-                />
-              </div>
-            )}
-            
-            {/* File Info */}
-            <div className="flex-1 min-w-0">
-              <p className={`font-medium text-gray-800 truncate ${
-                isMobile ? 'text-sm' : 'text-xs'
-              }`}>
-                {selectedFile.name}
-              </p>
-              <p className="text-xs text-gray-500">
-                {(selectedFile.size / (1024 * 1024)).toFixed(1)} MB
-              </p>
-            </div>
-            
-            {/* Remove Button */}
+          {/* File List Header */}
+          <div className="flex items-center justify-between">
+            <h4 className="font-medium text-gray-800">
+              {selectedFiles.length} foto dipilih
+            </h4>
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              onClick={handleRemoveSelectedFile}
-              disabled={uploadPhotoMutation.isPending}
-              className="flex-shrink-0 h-8 w-8 p-0 text-gray-400 hover:text-gray-600"
+              onClick={handleRemoveSelectedFiles}
+              disabled={uploadPhotosMutation.isPending}
+              className="text-gray-400 hover:text-gray-600 h-6 text-xs"
             >
-              ✕
+              Hapus Semua
             </Button>
+          </div>
+
+          {/* Files Preview List */}
+          <div className="max-h-40 overflow-y-auto space-y-2">
+            {selectedFiles.map((file, index) => {
+              const fileKey = `${file.name}-${index}`;
+              const progress = uploadProgress[fileKey] || 0;
+              
+              return (
+                <div key={index} className="flex items-start gap-3 p-2 bg-gray-50 rounded">
+                  {/* Thumbnail Preview */}
+                  {previewUrls[index] && (
+                    <div className="flex-shrink-0">
+                      <img 
+                        src={previewUrls[index]} 
+                        alt="Preview" 
+                        className={`rounded object-cover ${
+                          isMobile ? 'w-12 h-12' : 'w-10 h-10'
+                        }`}
+                      />
+                    </div>
+                  )}
+                  
+                  {/* File Info */}
+                  <div className="flex-1 min-w-0">
+                    <p className={`font-medium text-gray-800 truncate ${
+                      isMobile ? 'text-sm' : 'text-xs'
+                    }`}>
+                      {file.name}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {(file.size / (1024 * 1024)).toFixed(1)} MB
+                    </p>
+                    
+                    {/* Progress Bar */}
+                    {uploadPhotosMutation.isPending && progress > 0 && (
+                      <div className="mt-1">
+                        <div className="w-full bg-gray-200 rounded-full h-1.5">
+                          <div 
+                            className={`h-1.5 rounded-full transition-all duration-300 ${
+                              progress === -1 ? 'bg-red-500' : 
+                              progress === 100 ? 'bg-green-500' : 'bg-blue-500'
+                            }`}
+                            style={{ width: `${Math.max(0, progress)}%` }}
+                          />
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">
+                          {progress === -1 ? 'Error' : 
+                           progress === 100 ? 'Selesai' : `${progress}%`}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* Remove Individual File Button */}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleRemoveFile(index)}
+                    disabled={uploadPhotosMutation.isPending}
+                    className="flex-shrink-0 h-6 w-6 p-0 text-gray-400 hover:text-gray-600"
+                  >
+                    ✕
+                  </Button>
+                </div>
+              );
+            })}
           </div>
           
           {/* Upload Button */}
           <Button
-            onClick={handleUploadSelectedFile}
-            disabled={uploadPhotoMutation.isPending}
+            onClick={handleUploadSelectedFiles}
+            disabled={uploadPhotosMutation.isPending}
             className={`w-full ${
               albumName === 'Tamu' 
                 ? 'bg-rose-500 hover:bg-rose-600' 
                 : 'bg-emerald-500 hover:bg-emerald-600'
             } text-white ${isMobile ? 'h-11' : 'h-10'}`}
           >
-            {uploadPhotoMutation.isPending ? (
+            {uploadPhotosMutation.isPending ? (
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                <span>Mengupload...</span>
+                <span>Mengupload {selectedFiles.length} foto...</span>
               </div>
             ) : (
               <div className="flex items-center gap-2">
                 <Upload className="h-4 w-4" />
-                <span>Upload Foto</span>
+                <span>Upload {selectedFiles.length} Foto</span>
               </div>
             )}
           </Button>
