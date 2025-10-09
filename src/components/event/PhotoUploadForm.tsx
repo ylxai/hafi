@@ -341,7 +341,7 @@ export default function PhotoUploadForm({ eventId, albumName, disabled = false }
               ? 'h-10 px-3 text-base' 
               : 'text-base'
           }`}
-          disabled={uploadPhotoMutation.isPending || disabled}
+          disabled={uploadPhotosMutation.isPending || disabled}
         />
         {uploaderName.trim() && (
           <Button

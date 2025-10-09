@@ -7,10 +7,25 @@ export const runtime = 'nodejs';
 export const maxDuration = 60; // 60 seconds timeout for batch uploads
 export const dynamic = 'force-dynamic';
 
+interface UploadedPhoto {
+  id: string;
+  url: string;
+  thumbnail_url?: string;
+  original_name: string;
+  file_size: number;
+  storage_tier: string;
+  storage_provider: string;
+  event_id: string;
+  album_name: string;
+  uploader_name: string;
+  uploaded_at: string;
+  [key: string]: unknown;
+}
+
 interface BatchUploadResult {
   results: Array<{
     file: string;
-    result: any;
+    result: UploadedPhoto;
   }>;
   errors: Array<{
     file: string;
