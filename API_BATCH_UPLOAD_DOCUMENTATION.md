@@ -57,7 +57,7 @@ curl -X POST \
   -F "file0=@photo1.jpg" \
   -F "file1=@photo2.jpg" \
   -F "file2=@photo3.jpg" \
-  "http://localhost:3000/api/events/69a4319e-d6da-44ee-80c6-ed051beb3aad/photos/batch"
+  "https://hafiportrait.photography/api/events/69a4319e-d6da-44ee-80c6-ed051beb3aad/photos/batch"
 ```
 
 ### **Upload Single Photo**
@@ -474,7 +474,7 @@ For integration assistance or custom requirements, this API documentation provid
       "description": "Development server"
     },
     {
-      "url": "https://your-domain.com",
+      "url": "https://hafiportrait.photography",
       "description": "Production server"
     }
   ],

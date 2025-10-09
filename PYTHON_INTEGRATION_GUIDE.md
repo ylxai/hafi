@@ -99,7 +99,7 @@ PROCESSING_TIMES = {
 ```python
 import requests
 
-def get_all_events(base_url="http://localhost:3000"):
+def get_all_events(base_url="https://hafiportrait.photography"):
     """Retrieve all events from the system"""
     try:
         response = requests.get(f"{base_url}/api/events", timeout=10)
@@ -346,7 +346,7 @@ downlink: string (optional, for mobile optimization)
 import requests
 
 def upload_single_file(event_id, file_path, uploader_name="AutoScript", album_name="Photos"):
-    url = f"http://localhost:3000/api/events/{event_id}/photos"
+    url = f"https://hafiportrait.photography/api/events/{event_id}/photos"
     
     with open(file_path, 'rb') as file:
         files = {'file': file}
@@ -392,7 +392,7 @@ def upload_batch_files(event_id, file_paths, uploader_name="AutoScript", album_n
     Returns:
         dict: Response with results, errors, and summary
     """
-    url = f"http://localhost:3000/api/events/{event_id}/photos/batch"
+    url = f"https://hafiportrait.photography/api/events/{event_id}/photos/batch"
     
     # Limit to max 10 files
     if len(file_paths) > 10:
