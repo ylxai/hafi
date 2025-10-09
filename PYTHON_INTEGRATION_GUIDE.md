@@ -14,7 +14,7 @@ Complete Python integration guide for HafiPortrait Photography's production-read
 ### **Current Production Features:**
 - ✅ **Batch Upload API**: `/api/events/{id}/photos/batch` - Up to 10 files per request
 - ✅ **Sharp.js Processing**: Real-time image compression and optimization
-- ✅ **Album Support**: "Photos", "Official", "Tamu", "Bridesmaid"
+- ✅ **Album Support**: "Photos" (primary), "Official" (legacy)
 - ✅ **Error Handling**: Comprehensive per-file error reporting
 - ✅ **Performance**: 5-10 MB/s for large files, 99% compression
 - ✅ **Cloudflare R2**: Primary storage with thumbnail generation
@@ -38,10 +38,8 @@ const defaultCompression = {
 
 // Album-specific quality settings
 const albumCompression = {
-  "Photos": { quality: 90, maxWidth: 2400 },     // Primary album
-  "Official": { quality: 95, maxWidth: 3000 },   // Higher quality for official photos
-  "Tamu": { quality: 90, maxWidth: 2400 },       // Guest photos
-  "Bridesmaid": { quality: 90, maxWidth: 2400 }  // Bridesmaid photos
+  "Photos": { quality: 90, maxWidth: 2400 },     // Primary album for all photos
+  "Official": { quality: 95, maxWidth: 3000 }    // Legacy high-quality album
 };
 ```
 
@@ -70,13 +68,13 @@ SUPPORTED_FORMATS = [
   'image/tiff'                   // TIFF format
 ]
 
-// RAW formats (converted via Sharp if supported)
+// RAW formats (rejected with clear error messages)
 RAW_FORMATS = [
-  'image/x-nikon-nef',           // Nikon RAW
-  'image/x-canon-cr2',           // Canon RAW  
-  'image/x-sony-arw',            // Sony RAW
-  'image/x-adobe-dng',           // Adobe DNG
-  'image/x-fuji-raf'             // Fujifilm RAW
+  'image/x-nikon-nef',           // Nikon RAW (not supported)
+  'image/x-canon-cr2',           // Canon RAW (not supported)
+  'image/x-sony-arw',            // Sony RAW (not supported)
+  'image/x-adobe-dng',           // Adobe DNG (not supported)
+  'image/x-fuji-raf'             // Fujifilm RAW (not supported)
 ]
 ```
 
@@ -338,7 +336,7 @@ Timeout: 60 seconds
 ```
 file: [binary file data] (required)
 uploaderName: string (optional, default: "Anonymous")
-albumName: string (required: "Photos", "Official", "Tamu", "Bridesmaid")
+albumName: string (required: "Photos", "Official")
 connectionType: string (optional, for mobile optimization)
 downlink: string (optional, for mobile optimization)
 ```
@@ -376,7 +374,7 @@ file1: [binary file data] (second file)
 file2: [binary file data] (third file)
 ... (up to 10 files desktop, 5 files mobile)
 uploaderName: string (optional, default: "Anonymous")
-albumName: string (required: "Photos", "Official", "Tamu", "Bridesmaid")
+albumName: string (required: "Photos", "Official")
 ```
 
 **Python Example:**
@@ -389,7 +387,7 @@ def upload_batch_files(event_id, file_paths, uploader_name="AutoScript", album_n
         event_id (str): UUID of the event
         file_paths (list): List of file paths to upload (max 10)
         uploader_name (str): Name of the uploader
-        album_name (str): Album category ("Photos", "Official", "Tamu", "Bridesmaid")
+        album_name (str): Album category ("Photos", "Official")
     
     Returns:
         dict: Response with results, errors, and summary
