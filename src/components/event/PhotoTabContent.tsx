@@ -33,12 +33,6 @@ export default function PhotoTabContent({
     switch (album) {
       case "Photos":
         return "Galeri foto dari acara ini";
-      case "Official":
-        return "Foto resmi dari fotografer acara";
-      case "Tamu":
-        return "Upload dan lihat foto dari para tamu";
-      case "Bridesmaid":
-        return "Album khusus untuk para bridesmaid";
       default:
         return "";
     }
@@ -54,10 +48,7 @@ export default function PhotoTabContent({
           <div className={`mx-auto bg-gray-200 rounded animate-pulse ${isMobile ? 'h-4 w-48' : 'h-5 w-56'}`} />
         </div>
 
-        {/* Upload form skeleton for guest albums */}
-        {showUploadForm && (albumName === "Tamu" || albumName === "Bridesmaid") && !needsAccessCode && (
-          <UploadFormSkeleton />
-        )}
+        {/* Upload form not needed for Photos album */}
         
         {/* Photo grid skeleton */}
         <PhotoGridSkeleton count={8} />
@@ -76,18 +67,7 @@ export default function PhotoTabContent({
         </p>
       </div>
 
-      {/* Upload Form - Only for Tamu and Bridesmaid */}
-      {showUploadForm && (albumName === "Tamu" || albumName === "Bridesmaid") && !needsAccessCode && (
-        <UploadErrorBoundary albumName={albumName}>
-          <Card className={`${isMobile ? 'mobile-card mobile-padding' : 'p-4 sm:p-6'}`}>
-            <PhotoUploadForm 
-              eventId={eventId}
-              albumName={albumName}
-              disabled={false}
-            />
-          </Card>
-        </UploadErrorBoundary>
-      )}
+      {/* Upload Form - Not used in simplified Photos album */}
       
       {/* Photo Gallery */}
       <PhotoErrorBoundary albumName={albumName}>

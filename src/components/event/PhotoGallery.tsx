@@ -29,11 +29,6 @@ export default function PhotoGallery({ photos, albumName, isLoading, onPhotoClic
           <p className="text-base font-medium mb-2 sm:text-sm sm:font-normal sm:mb-0">
             Belum ada foto di album {albumName}
           </p>
-          {(albumName === "Tamu" || albumName === "Bridesmaid") && (
-            <p className="text-sm text-gray-400 sm:hidden">
-              Jadilah yang pertama upload foto!
-            </p>
-          )}
         </div>
       </div>
     );
