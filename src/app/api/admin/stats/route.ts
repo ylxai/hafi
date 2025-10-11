@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { database } from '@/lib/database';
 
+// Force dynamic rendering for routes that use request.cookies
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: NextRequest) {
   // Authenticate admin user
   const authResult = await requireAdminAuth(request);
