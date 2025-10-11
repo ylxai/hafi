@@ -5,7 +5,6 @@ module.exports = {
       script: 'bun',
       args: 'run start',
       cwd: '/home/eouser/hafi',
-      interpreter: '/home/eouser/.bun/bin/bun',
       exec_mode: 'cluster',
       instances: 1,
       autorestart: true,
