@@ -420,17 +420,22 @@ export class DirectR2Uploader {
           pageSize: 10
         });
 
-        if (response.data.files && response.data.files.length > 0) {
+        if (response && response.data && response.data.files && response.data.files.length > 0) {
           originalsFolderId = response.data.files[0].id;
           console.log('✅ Found existing originals folder');
         } else {
           // Create originals subfolder
           const originalsFolder = await this.googleDrive.createFolder('originals', eventFolderId);
-          originalsFolderId = originalsFolder.id;
-          console.log('✅ Created originals subfolder');
+          if (originalsFolder && originalsFolder.id) {
+            originalsFolderId = originalsFolder.id;
+            console.log('✅ Created originals subfolder');
+          } else {
+            throw new Error('Failed to create originals subfolder');
+          }
         }
       } catch (error) {
-        console.warn('⚠️ Failed to create/find originals folder, using event folder:', error.message);
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        console.warn('⚠️ Failed to create/find originals folder, using event folder:', errorMessage);
         originalsFolderId = eventFolderId;
       }
 
@@ -477,6 +482,11 @@ export class DirectR2Uploader {
    */
   private async ensureEventFolder(eventId: string): Promise<string> {
     try {
+      // Check if Google Drive is properly initialized
+      if (!this.googleDrive || !this.googleDrive.drive) {
+        throw new Error('Google Drive not properly initialized');
+      }
+
       // Search for existing event folder by eventId
       const query = `name contains '${eventId}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
       const response = await this.googleDrive.drive.files.list({
@@ -485,27 +495,38 @@ export class DirectR2Uploader {
         pageSize: 10
       });
 
-      // Check if we found a matching folder
-      if (response.data.files && response.data.files.length > 0) {
-        const folder = response.data.files.find(f => f.name.includes(eventId));
-        if (folder) {
-          console.log(`✅ Found existing event folder: ${folder.name}`);
-          return folder.id;
+      // Check if response and data exist
+      if (response && response.data && response.data.files) {
+        if (response.data.files.length > 0) {
+          const folder = response.data.files.find(f => f.name && f.name.includes(eventId));
+          if (folder && folder.id) {
+            console.log(`✅ Found existing event folder: ${folder.name}`);
+            return folder.id;
+          }
         }
+      } else {
+        console.warn('⚠️ Google Drive API returned null response, proceeding to create new folder');
       }
 
-      // Create new event folder if not found
+      // Create new event folder if not found or API issue
       const folderName = `Event_${eventId}_${Date.now()}`;
       console.log(`📁 Creating new event folder: ${folderName}`);
       
       const newFolder = await this.googleDrive.createFolder(folderName, null); // null = root folder
-      console.log(`✅ Created new event folder: ${newFolder.name}`);
-      
-      return newFolder.id;
+      if (newFolder && newFolder.id) {
+        console.log(`✅ Created new event folder: ${newFolder.name || folderName}`);
+        return newFolder.id;
+      } else {
+        throw new Error('Failed to create folder - no ID returned');
+      }
       
     } catch (error) {
-      console.error(`❌ Failed to ensure event folder for ${eventId}:`, error.message);
-      throw error;
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error(`❌ Failed to ensure event folder for ${eventId}:`, errorMessage);
+      
+      // For now, skip Google Drive backup if folder creation fails
+      console.warn('⚠️ Skipping Google Drive backup due to folder creation failure');
+      throw new Error(`Google Drive folder creation failed: ${errorMessage}`);
     }
   }
 
