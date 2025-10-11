@@ -2,8 +2,8 @@ module.exports = {
   apps: [
     {
       name: 'hafiportrait-app',
-      script: 'bun',
-      args: 'run start',
+      script: './node_modules/.bin/next',
+      args: 'start',
       cwd: '/home/eouser/hafi',
       exec_mode: 'cluster',
       instances: 1,
