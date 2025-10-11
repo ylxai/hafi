@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { database } from '@/lib/database';
 import fs from 'fs/promises';
 import path from 'path';
@@ -8,6 +9,11 @@ import path from 'path';
  * POST /api/admin/files
  */
 export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { path: requestedPath = '/' } = await request.json();
 

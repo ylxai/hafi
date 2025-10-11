@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { database } from '@/lib/database';
 
 /**
@@ -6,6 +7,11 @@ import { database } from '@/lib/database';
  * POST /api/admin/photos/move
  */
 export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { photoIds, targetAlbum, targetEvent } = await request.json();
 
@@ -140,7 +146,12 @@ export async function POST(request: NextRequest) {
  * Get available albums and events for move operation
  * GET /api/admin/photos/move
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     // Get all events
     const events = await database.getAllEvents();

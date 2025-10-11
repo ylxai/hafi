@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { database } from '@/lib/database';
 
 /**
@@ -9,6 +10,11 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: { fileId: string } }
 ) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { fileId } = params;
 
@@ -80,6 +86,11 @@ export async function GET(
   request: NextRequest,
   { params }: { params: { fileId: string } }
 ) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { fileId } = params;
 
