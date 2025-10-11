@@ -5,11 +5,17 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { SessionAnalytics } from '@/lib/session-analytics';
 import { corsHeaders } from '@/lib/cors';
 import { supabase } from '@/lib/supabase';
 
 export async function GET(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { searchParams } = new URL(request.url);
     const limit = parseInt(searchParams.get('limit') || '50');
@@ -57,6 +63,12 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
+  
   try {
     // Skip session logging in development or if disabled
     if (process.env.NODE_ENV === 'development' || process.env.DISABLE_SESSION_LOGGING === 'true') {

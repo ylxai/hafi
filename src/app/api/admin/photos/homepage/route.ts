@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { database } from '@/lib/database';
 import { directR2Uploader } from '@/lib/direct-r2-uploader';
 
@@ -7,7 +8,12 @@ export const runtime = 'nodejs';
 export const maxDuration = 30; // 30 seconds timeout
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const photos = await database.getHomepagePhotos();
 
@@ -26,7 +32,12 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File;

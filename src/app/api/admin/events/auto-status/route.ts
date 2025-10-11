@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { EventAutoStatus } from '@/lib/event-auto-status';
 import { database } from '@/lib/database';
 
 // GET - Run status health check
 export async function GET(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { searchParams } = new URL(request.url);
     const action = searchParams.get('action');
@@ -43,6 +49,11 @@ export async function GET(request: NextRequest) {
 
 // POST - Execute specific auto actions
 export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { action, eventIds } = await request.json();
 

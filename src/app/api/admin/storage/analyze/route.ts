@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 
 /**
  * Storage analysis API endpoints
@@ -6,7 +7,12 @@ import { NextResponse } from 'next/server';
  * POST - Deep storage analysis with detailed recommendations
  */
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     console.log('📊 Getting storage analytics...');
 
@@ -60,7 +66,12 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   console.log('📊 POST Deep Analysis called');
   
   // Simple deep analysis response

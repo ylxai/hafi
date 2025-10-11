@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 
 // In-memory storage for notification settings (in production, use database)
 let notificationSettings = {
@@ -17,7 +18,12 @@ let notificationSettings = {
   }
 };
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     return NextResponse.json({
       success: true,
@@ -33,6 +39,12 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
+  
   try {
     const body = await request.json();
     

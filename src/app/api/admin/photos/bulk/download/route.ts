@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { database } from '@/lib/database';
 import { ZipGenerator, createPhotoZip } from '@/lib/zip-generator';
 
@@ -18,6 +19,11 @@ interface PhotoForZip {
  * POST /api/admin/photos/bulk/download
  */
 export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { photoIds, includeOriginals = true, compressionLevel = 6 } = await request.json();
 

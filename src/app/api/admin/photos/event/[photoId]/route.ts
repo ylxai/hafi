@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { database } from '@/lib/database';
 
 export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ photoId: string }> }
 ) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { photoId } = await params;
     
@@ -15,12 +21,12 @@ export async function DELETE(
       success: true,
       message: 'Photo deleted successfully'
     });
-  } catch (error: Error) {
+  } catch (error) {
     console.error('Delete event photo error:', error);
     return NextResponse.json(
       { 
         success: false,
-        message: `Failed to delete photo: ${error.message}` 
+        message: `Failed to delete photo: ${error instanceof Error ? error.message : 'Unknown error'}` 
       },
       { status: 500 }
     );

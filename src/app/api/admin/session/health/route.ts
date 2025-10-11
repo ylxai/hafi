@@ -3,11 +3,17 @@
  * GET /api/admin/session/health
  */
 
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { SessionAnalytics } from '@/lib/session-analytics';
 import { corsHeaders } from '@/lib/cors';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     // Get session health data
     const healthData = await SessionAnalytics.getSessionHealth();
