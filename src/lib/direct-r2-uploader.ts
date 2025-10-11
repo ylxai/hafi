@@ -60,14 +60,9 @@ export class DirectR2Uploader {
       },
     });
 
-    // Initialize Google Drive for original backup
-    try {
-      this.googleDrive = new GoogleDriveStorage();
-      console.log('✅ Google Drive backup initialized');
-    } catch (error) {
-      console.warn('⚠️ Google Drive backup not available:', error);
-      this.googleDrive = null;
-    }
+    // Initialize Google Drive for original backup (defer to first use)
+    this.googleDrive = null;
+    console.log('📦 Google Drive backup will be initialized on first use');
   }
 
   /**
@@ -405,6 +400,30 @@ export class DirectR2Uploader {
   ): Promise<void> {
     try {
       console.log(`📤 Starting Google Drive backup for: ${fileName}`);
+      
+      // Ensure Google Drive is initialized before proceeding
+      if (!this.googleDrive) {
+        console.log('🔄 Initializing Google Drive for backup...');
+        const GoogleDriveStorage = require('./google-drive-storage.js');
+        this.googleDrive = new GoogleDriveStorage();
+        
+        // Proper async initialization
+        const initSuccess = await this.googleDrive.initialize();
+        if (!initSuccess) {
+          throw new Error('Google Drive initialization failed');
+        }
+        
+        console.log('✅ Google Drive initialized for backup');
+      }
+      
+      // Double check that drive property exists after initialization
+      if (!this.googleDrive.drive) {
+        console.log('🔄 Google Drive API client not ready, reinitializing...');
+        const initSuccess = await this.googleDrive.initialize();
+        if (!initSuccess || !this.googleDrive.drive) {
+          throw new Error('Google Drive API client initialization failed');
+        }
+      }
       
       // First, ensure event folder exists and get main folder ID
       const eventFolderId = await this.ensureEventFolder(eventId);
