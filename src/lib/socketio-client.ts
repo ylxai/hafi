@@ -733,9 +733,9 @@ let socketIOClient: SocketIOClient | null = null;
 
 export function getSocketIOClient(): SocketIOClient {
   if (!socketIOClient) {
-    // For production, use the same domain as the website (Nginx will proxy to localhost:3000)
+    // Use dedicated Socket.IO subdomain for production
     const socketUrl = process.env.NEXT_PUBLIC_SOCKETIO_URL || 
-                     (process.env.NODE_ENV === 'production' ? 'https://hafiportrait.photography' : 'http://localhost:3000');
+                     (process.env.NODE_ENV === 'production' ? 'https://socket.hafiportrait.photography' : 'http://localhost:3001');
     console.log('🔌 Socket.IO URL:', socketUrl);
     socketIOClient = new SocketIOClient(socketUrl);
   }
