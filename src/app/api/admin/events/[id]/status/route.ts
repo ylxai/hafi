@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { database } from '@/lib/database';
 
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { id: eventId } = await params;
     const { status } = await request.json();
@@ -25,10 +31,10 @@ export async function PUT(
       message: "Event status updated successfully",
       event: updatedEvent
     });
-  } catch (error: Error) {
+  } catch (error) {
     console.error('Update event status error:', error);
     return NextResponse.json(
-      { message: "Failed to update event status", error: error.message },
+      { message: "Failed to update event status", error: error instanceof Error ? error.message : 'Unknown error' },
       { status: 400 }
     );
   }
@@ -38,6 +44,11 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { id: eventId } = await params;
     
@@ -52,10 +63,10 @@ export async function GET(
     }
     
     return NextResponse.json(eventWithStats);
-  } catch (error: Error) {
+  } catch (error) {
     console.error('Get event status error:', error);
     return NextResponse.json(
-      { message: "Failed to get event status", error: error.message },
+      { message: "Failed to get event status", error: error instanceof Error ? error.message : 'Unknown error' },
       { status: 400 }
     );
   }

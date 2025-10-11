@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { database } from '@/lib/database';
 
 // Define photo update interface
@@ -16,6 +17,11 @@ interface PhotoUpdateData {
  */
 
 export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { photoIds, action, targetAlbum, targetEvent } = await request.json();
 

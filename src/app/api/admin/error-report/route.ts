@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 
 // Define error log structure
 interface ErrorLog {
@@ -19,6 +20,12 @@ interface ErrorLog {
 
 // Error reporting endpoint for admin components
 export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
+  const user = authResult;
   try {
     const errorReport = await request.json();
     
@@ -26,6 +33,8 @@ export async function POST(request: NextRequest) {
     const logEntry = {
       timestamp: new Date().toISOString(),
       type: 'admin_component_error',
+      userId: user.id,
+      username: user.username,
       ...errorReport,
       userAgent: request.headers.get('user-agent'),
       ip: request.headers.get('x-forwarded-for') || 'unknown'
@@ -78,7 +87,12 @@ export async function POST(request: NextRequest) {
 }
 
 // Get error logs (for debugging)
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const globalThis = global as { errorLogs?: ErrorLog[] };
     const logs = globalThis.errorLogs || [];

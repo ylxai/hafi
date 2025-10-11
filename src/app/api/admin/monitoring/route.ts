@@ -14,12 +14,18 @@ interface MetricData {
 // Real-time system metrics and health data API
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { healthMonitor } from '@/lib/health-monitor';
 import { alertManager } from '@/lib/alert-manager';
 // Removed unused imports: fs, path
 
 // 📊 GET - Get current system status and metrics
 export async function GET(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type') || 'overview';
@@ -61,6 +67,12 @@ export async function GET(request: NextRequest) {
 
 // 🔄 POST - Trigger manual health check or resolve alerts
 export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
+  const user = authResult;
   try {
     const body = await request.json();
     const { action, alertId, resolvedBy } = body;
@@ -79,7 +91,8 @@ export async function POST(request: NextRequest) {
           );
         }
         
-        const resolved = await alertManager.resolveAlert(alertId, resolvedBy);
+        // Use authenticated user info for audit trail
+        const resolved = await alertManager.resolveAlert(alertId, user.username);
         return NextResponse.json({ success: resolved });
       
       case 'test-alert':

@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { createClient } from '@/lib/supabase';
 
 // GET - Get all slideshow photos
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const supabase = createClient();
     
@@ -27,6 +33,12 @@ export async function GET() {
 
 // POST - Add photo to slideshow
 export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
+  
   try {
     const { photoId } = await request.json();
     
@@ -75,6 +87,12 @@ export async function POST(request: NextRequest) {
 
 // DELETE - Remove photo from slideshow
 export async function DELETE(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
+  
   try {
     const { searchParams } = new URL(request.url);
     const photoId = searchParams.get('photoId');

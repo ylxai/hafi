@@ -5,11 +5,20 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminAuth } from '@/lib/admin-auth-middleware';
 import { SessionAnalytics } from '@/lib/session-analytics';
 import { corsHeaders } from '@/lib/cors';
 import { supabase } from '@/lib/supabase';
 
+// Force dynamic rendering for routes that use request.cookies
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
   try {
     const { searchParams } = new URL(request.url);
     const limit = parseInt(searchParams.get('limit') || '50');
@@ -28,7 +37,26 @@ export async function GET(request: NextRequest) {
     
     const { data: events, error } = await query;
     
-    if (error) throw error;
+    if (error) {
+      // Handle case when table doesn't exist (42P01 error code)
+      if (error.code === '42P01') {
+        console.warn('Session events table not found - returning empty data');
+        return NextResponse.json({
+          success: true,
+          events: [],
+          pagination: {
+            limit,
+            offset,
+            total: 0
+          },
+          warning: 'Session events table not configured'
+        }, {
+          status: 200,
+          headers: corsHeaders()
+        });
+      }
+      throw error;
+    }
     
     return NextResponse.json({
       success: true,
@@ -46,17 +74,30 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('Session events API error:', error);
     
+    // Return graceful fallback instead of error
     return NextResponse.json({
-      success: false,
-      error: 'Failed to fetch session events'
+      success: true,
+      events: [],
+      pagination: {
+        limit: 0,
+        offset: 0,
+        total: 0
+      },
+      warning: 'Session events unavailable'
     }, {
-      status: 500,
+      status: 200,
       headers: corsHeaders()
     });
   }
 }
 
 export async function POST(request: NextRequest) {
+  // Authenticate admin user
+  const authResult = await requireAdminAuth(request);
+  if (authResult instanceof NextResponse) {
+    return authResult;
+  }
+  
   try {
     // Skip session logging in development or if disabled
     if (process.env.NODE_ENV === 'development' || process.env.DISABLE_SESSION_LOGGING === 'true') {

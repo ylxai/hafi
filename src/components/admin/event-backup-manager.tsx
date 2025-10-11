@@ -241,8 +241,9 @@ export function EventBackupManager({
       } else {
         throw new Error(result.message || 'Unarchive failed');
       }
-    } catch (error: any) {
-      setError(`Unarchive failed: ${error.message}`);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      setError(`Unarchive failed: ${errorMessage}`);
     } finally {
       setIsArchiving(false);
     }
