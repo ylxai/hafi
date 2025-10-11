@@ -129,10 +129,9 @@ export class DirectR2Uploader {
       const photo = await this.saveToDatabase(photoData);
       
       // Backup original to Google Drive (async, non-blocking)
-      if (this.googleDrive) {
-        this.backupOriginalToGoogleDrive(originalBuffer, fileName, eventId, albumName, photo.id)
-          .catch(error => console.warn('⚠️ Google Drive backup failed:', error));
-      }
+      // Always try backup - initialization happens inside backupOriginalToGoogleDrive
+      this.backupOriginalToGoogleDrive(originalBuffer, fileName, eventId, albumName, photo.id)
+        .catch(error => console.warn('⚠️ Google Drive backup failed:', error));
       
       console.log(`✅ Photo uploaded successfully: ${fileName} (${(finalSize / 1024).toFixed(1)}KB)`);
       
