@@ -346,6 +346,47 @@ class SmartStorageManager {
     }
   }
   /**
+   * Ensure event folder exists, create if not found
+   */
+  async ensureEventFolder(eventId, eventName) {
+    if (!this.googleDrive) {
+      await this.initializeProviders();
+    }
+
+    try {
+      // Search for existing event folder by eventId
+      const query = `name contains '${eventId}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+      const response = await this.googleDrive.drive.files.list({
+        q: query,
+        fields: 'files(id, name)',
+        pageSize: 10
+      });
+
+      // Check if we found a matching folder
+      if (response.data.files && response.data.files.length > 0) {
+        const folder = response.data.files.find(f => f.name.includes(eventId));
+        if (folder) {
+          console.log(`✅ Found existing event folder: ${folder.name}`);
+          return folder.id;
+        }
+      }
+
+      // Create new event folder if not found
+      const folderName = `${eventName}_${eventId}_${Date.now()}`;
+      console.log(`📁 Creating new event folder: ${folderName}`);
+      
+      const newFolder = await this.googleDrive.createFolder(folderName, null); // null = root folder
+      console.log(`✅ Created new event folder: ${newFolder.name}`);
+      
+      return newFolder.id;
+      
+    } catch (error) {
+      console.error(`❌ Failed to ensure event folder for ${eventId}:`, error.message);
+      throw error;
+    }
+  }
+
+  /**
    * Upload original uncompressed file to Google Drive for backup
    */
   async uploadOriginalToGoogleDrive(photoFile, metadata) {
@@ -354,10 +395,7 @@ class SmartStorageManager {
     }
 
     // First, ensure event folder exists and get main folder ID
-    const eventFolderId = await this.googleDrive.getTargetFolderId({
-      eventId: metadata.eventId,
-      albumName: metadata.albumName
-    });
+    const eventFolderId = await this.ensureEventFolder(metadata.eventId, metadata.eventName || `Event-${metadata.eventId}`);
 
     // Create or find "originals" subfolder within the event folder
     let originalsFolderId;
