@@ -353,25 +353,58 @@ class SmartStorageManager {
       await this.initializeProviders();
     }
 
-    // Upload original file without compression
-    const originalFileName = `original_${photoFile.name}`;
-    const uploadResult = await this.googleDrive.uploadPhoto(
+    // First, ensure event folder exists and get main folder ID
+    const eventFolderId = await this.googleDrive.getTargetFolderId({
+      eventId: metadata.eventId,
+      albumName: metadata.albumName
+    });
+
+    // Create or find "originals" subfolder within the event folder
+    let originalsFolderId;
+    try {
+      // Search for existing "originals" subfolder
+      const query = `name='originals' and mimeType='application/vnd.google-apps.folder' and '${eventFolderId}' in parents`;
+      const response = await this.googleDrive.drive.files.list({
+        q: query,
+        fields: 'files(id, name)',
+        pageSize: 10
+      });
+
+      if (response.data.files && response.data.files.length > 0) {
+        originalsFolderId = response.data.files[0].id;
+        console.log('✅ Found existing originals folder');
+      } else {
+        // Create originals subfolder
+        const originalsFolder = await this.googleDrive.createFolder('originals', eventFolderId);
+        originalsFolderId = originalsFolder.id;
+        console.log('✅ Created originals subfolder');
+      }
+    } catch (error) {
+      console.warn('⚠️ Failed to create/find originals folder, using event folder:', error.message);
+      originalsFolderId = eventFolderId;
+    }
+
+    // Upload original file to the originals subfolder
+    const originalFileName = `${new Date().toISOString().replace(/[:.]/g, '-')}_${photoFile.name}`;
+    const uploadResult = await this.googleDrive.uploadToFolder(
       photoFile.buffer, 
       originalFileName, 
+      originalsFolderId,
       {
-        eventId: metadata.eventId,
-        albumName: `${metadata.albumName}_originals`,
-        uploaderName: metadata.uploaderName,
-        makePublic: false // Keep originals private for download only
+        description: `Original backup for event ${metadata.eventId} - Album: ${metadata.albumName}`,
+        uploaderName: metadata.uploaderName
       }
     );
+
+    console.log(`✅ Google Drive backup completed: ${originalFileName}`);
 
     return {
       url: uploadResult.webViewLink,
       fileId: uploadResult.fileId,
       storage: 'google-drive',
       size: photoFile.size,
-      type: 'original'
+      type: 'original',
+      folderStructure: `Event_${metadata.eventId}/originals/`
     };
   }
 
