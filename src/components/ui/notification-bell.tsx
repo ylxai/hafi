@@ -120,7 +120,7 @@ export default function NotificationBell({ className = '' }: NotificationBellPro
     };
 
     // Listen for DSLR upload events
-    const handleDSLRNotification = (event: any) => {
+    const handleDSLRNotification = (event: { type: string; message?: string; data?: { message?: string; fileName?: string; eventName?: string; [key: string]: unknown } }) => {
       const newNotification: Notification = {
         id: Date.now().toString(),
         type: event.type,

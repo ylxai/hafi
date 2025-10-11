@@ -14,7 +14,7 @@ interface SlideshowPhoto {
   id: string;
   url: string;
   original_name: string;
-  optimized_images?: any;
+  optimized_images?: Record<string, string> | null;
 }
 
 interface HeroSlideshowProps {

@@ -230,7 +230,7 @@ export function useMobileErrorHandler(options: MobileErrorHandlerOptions = {}) {
   }, [errorState.retryCount, retryDelay, exponentialBackoff, maxRetries, showToasts, handleError]);
 
   // Manual retry function
-  const manualRetry = useCallback(async (retryFunction: () => Promise<any>) => {
+  const manualRetry = useCallback(async (retryFunction: () => Promise<unknown>) => {
     setErrorState(prev => ({ ...prev, retryCount: 0 }));
     await attemptRetry(retryFunction);
   }, [attemptRetry]);

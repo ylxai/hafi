@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Palette, Check, RotateCcw, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useColorPalette } from '@/hooks/use-color-palette';
+import { ColorPalette } from '@/lib/color-palettes';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -172,8 +173,8 @@ export function ColorPaletteSwitcher({
 }
 
 interface PaletteSelectorProps {
-  currentPalette: any;
-  availablePalettes: any[];
+  currentPalette: ColorPalette;
+  availablePalettes: ColorPalette[];
   onPaletteChange: (id: string) => void;
   onReset: () => void;
   inline?: boolean;
@@ -283,7 +284,7 @@ function PaletteSelector({
 }
 
 // Quick palette preview component
-export function PalettePreview({ palette, size = 'md' }: { palette: any; size?: 'sm' | 'md' | 'lg' }) {
+export function PalettePreview({ palette, size = 'md' }: { palette: ColorPalette; size?: 'sm' | 'md' | 'lg' }) {
   const sizes = {
     sm: 'w-6 h-6',
     md: 'w-8 h-8',

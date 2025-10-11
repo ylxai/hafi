@@ -237,13 +237,33 @@ export function useDSLRRealtime() {
   };
 }
 
+interface BackupStatus {
+  type?: string;
+  status?: string;
+  message?: string;
+  [key: string]: unknown;
+}
+
+interface BackupProgress {
+  type?: string;
+  progress?: number;
+  message?: string;
+  [key: string]: unknown;
+}
+
+interface BackupNotification {
+  type?: string;
+  message?: string;
+  [key: string]: unknown;
+}
+
 /**
  * Hook untuk Backup real-time monitoring
  */
 export function useBackupRealtime() {
-  const [backupStatus, setBackupStatus] = useState<any>(null);
-  const [backupProgress, setBackupProgress] = useState<any>(null);
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const [backupStatus, setBackupStatus] = useState<BackupStatus | null>(null);
+  const [backupProgress, setBackupProgress] = useState<BackupProgress | null>(null);
+  const [notifications, setNotifications] = useState<BackupNotification[]>([]);
 
   const { isConnected, subscribe, unsubscribe, getCurrentStatus } = useWebSocketRealtime({
     channels: ['backup'],
