@@ -434,16 +434,25 @@ export class DirectR2Uploader {
         originalsFolderId = eventFolderId;
       }
 
-      // Upload original file to the originals subfolder
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const backupFileName = `${timestamp}_${fileName}`;
+      // Upload original file to the originals subfolder with short timestamp
+      const now = new Date();
+      const dateStr = now.getFullYear().toString() + 
+                      (now.getMonth() + 1).toString().padStart(2, '0') + 
+                      now.getDate().toString().padStart(2, '0');
+      const timeStr = now.getHours().toString().padStart(2, '0') + 
+                      now.getMinutes().toString().padStart(2, '0') + 
+                      now.getSeconds().toString().padStart(2, '0');
+      const shortTimestamp = `${dateStr}_${timeStr}`;
+      
+      // Format: YYYYMMDD_HHMMSS_originalfilename.jpg
+      const backupFileName = `${shortTimestamp}_${fileName}`;
       
       const uploadResult = await this.googleDrive.uploadToFolder(
         originalBuffer,
         backupFileName,
         originalsFolderId,
         {
-          description: `Original backup for event ${eventId} - Album: ${albumName}`,
+          description: `Original backup for event ${eventId} - Album: ${albumName} - Uploaded: ${now.toISOString()}`,
           mimeType: 'image/jpeg'
         }
       );
