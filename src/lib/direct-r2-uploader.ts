@@ -406,24 +406,53 @@ export class DirectR2Uploader {
     try {
       console.log(`📤 Starting Google Drive backup for: ${fileName}`);
       
-      // Create folder structure: Events/{EventName}/{Album}/
-      const folderPath = `Events/${eventId}/${albumName}`;
+      // First, ensure event folder exists and get main folder ID
+      const eventFolderId = await this.ensureEventFolder(eventId);
       
-      // Upload original file to Google Drive
-      const uploadResult = await this.googleDrive.uploadPhoto(
+      // Create or find "originals" subfolder within the event folder
+      let originalsFolderId;
+      try {
+        // Search for existing "originals" subfolder
+        const query = `name='originals' and mimeType='application/vnd.google-apps.folder' and '${eventFolderId}' in parents and trashed=false`;
+        const response = await this.googleDrive.drive.files.list({
+          q: query,
+          fields: 'files(id, name)',
+          pageSize: 10
+        });
+
+        if (response.data.files && response.data.files.length > 0) {
+          originalsFolderId = response.data.files[0].id;
+          console.log('✅ Found existing originals folder');
+        } else {
+          // Create originals subfolder
+          const originalsFolder = await this.googleDrive.createFolder('originals', eventFolderId);
+          originalsFolderId = originalsFolder.id;
+          console.log('✅ Created originals subfolder');
+        }
+      } catch (error) {
+        console.warn('⚠️ Failed to create/find originals folder, using event folder:', error.message);
+        originalsFolderId = eventFolderId;
+      }
+
+      // Upload original file to the originals subfolder
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const backupFileName = `${timestamp}_${fileName}`;
+      
+      const uploadResult = await this.googleDrive.uploadToFolder(
         originalBuffer,
-        fileName,
-        folderPath,
+        backupFileName,
+        originalsFolderId,
         {
-          mimeType: 'image/jpeg', // Default mime type
-          originalName: fileName
+          description: `Original backup for event ${eventId} - Album: ${albumName}`,
+          mimeType: 'image/jpeg'
         }
       );
       
       if (uploadResult && uploadResult.webViewLink) {
         // Update database with Google Drive backup URL
         await this.updatePhotoBackupUrl(photoId, uploadResult.webViewLink);
-        console.log(`✅ Google Drive backup completed: ${fileName}`);
+        console.log(`✅ Google Drive backup completed: ${backupFileName}`);
+        console.log(`📁 Saved to: Event_${eventId}/originals/${backupFileName}`);
       } else {
         throw new Error('No backup URL returned from Google Drive');
       }
@@ -431,6 +460,43 @@ export class DirectR2Uploader {
     } catch (error) {
       console.error(`❌ Google Drive backup failed for ${fileName}:`, error);
       // Don't throw error - backup failure should not affect main upload
+    }
+  }
+
+  /**
+   * Ensure event folder exists, create if not found
+   */
+  private async ensureEventFolder(eventId: string): Promise<string> {
+    try {
+      // Search for existing event folder by eventId
+      const query = `name contains '${eventId}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+      const response = await this.googleDrive.drive.files.list({
+        q: query,
+        fields: 'files(id, name)',
+        pageSize: 10
+      });
+
+      // Check if we found a matching folder
+      if (response.data.files && response.data.files.length > 0) {
+        const folder = response.data.files.find(f => f.name.includes(eventId));
+        if (folder) {
+          console.log(`✅ Found existing event folder: ${folder.name}`);
+          return folder.id;
+        }
+      }
+
+      // Create new event folder if not found
+      const folderName = `Event_${eventId}_${Date.now()}`;
+      console.log(`📁 Creating new event folder: ${folderName}`);
+      
+      const newFolder = await this.googleDrive.createFolder(folderName, null); // null = root folder
+      console.log(`✅ Created new event folder: ${newFolder.name}`);
+      
+      return newFolder.id;
+      
+    } catch (error) {
+      console.error(`❌ Failed to ensure event folder for ${eventId}:`, error.message);
+      throw error;
     }
   }
 
