@@ -114,7 +114,8 @@ export function PhotoSelector({ eventId, className = '' }: PhotoSelectorProps) {
 
     // Sort photos
     filtered.sort((a, b) => {
-      let aVal: any, bVal: any;
+      let aVal: string | number;
+      let bVal: string | number;
       
       switch (sortBy) {
         case 'name':
