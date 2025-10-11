@@ -6,7 +6,7 @@ module.exports = {
       args: 'start',
       cwd: '/home/eouser/hafi',
       exec_mode: 'cluster',
-      instances: 1,
+      instances: 2,
       autorestart: true,
       watch: false,
       max_memory_restart: '4G',
