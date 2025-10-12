@@ -1,5 +1,6 @@
 'use client';
 
+import Image from "next/image";
 import { Camera, Heart } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import LoadingSpinner from "@/components/ui/loading-spinner";
@@ -35,27 +36,53 @@ export default function PhotoGallery({ photos, albumName, isLoading, onPhotoClic
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+    <div 
+      className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
+      role="grid"
+      aria-label="Photo gallery"
+    >
       {albumPhotos.map((photo, index) => (
         <div 
           key={photo.id} 
           className="relative group cursor-pointer rounded-lg overflow-hidden touch-manipulation active:scale-95 transition-transform duration-150 sm:hover:scale-105 sm:active:scale-100"
           onClick={() => onPhotoClick(index)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onPhotoClick(index);
+            }
+          }}
+          role="button"
+          tabIndex={0}
+          aria-label={`View photo ${index + 1} of ${albumPhotos.length}: ${photo.original_name}`}
         >
-          <img
+          <Image
             src={photo.url}
-            alt={photo.original_name}
+            alt={`Photo ${index + 1}: ${photo.original_name}`}
+            width={400}
+            height={isMobile ? 160 : 192}
             className="w-full h-40 sm:h-48 object-cover"
             loading="lazy"
+            quality={75}
+            placeholder="blur"
+            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
+            draggable={false}
+            unoptimized={false}
           />
           
           {/* Responsive Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent sm:bg-black/0 sm:group-hover:bg-black/30 transition-all duration-200 flex items-end">
+          <div 
+            className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent sm:bg-black/0 sm:group-hover:bg-black/30 transition-all duration-200 flex items-end"
+            aria-hidden="true"
+          >
             <div className="text-white opacity-100 p-3 w-full sm:opacity-0 sm:group-hover:opacity-100 sm:flex sm:items-center sm:justify-center sm:h-full transition-opacity duration-200">
               <div className="flex items-center justify-between w-full sm:justify-center sm:space-x-2">
                 <div className="flex items-center space-x-2">
-                  <Heart className="h-4 w-4" />
-                  <span className="text-sm font-medium sm:font-normal">
+                  <Heart className="h-4 w-4" aria-hidden="true" />
+                  <span 
+                    className="text-sm font-medium sm:font-normal"
+                    aria-label={`${photo.likes || 0} likes`}
+                  >
                     {photo.likes || 0}
                   </span>
                 </div>

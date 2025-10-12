@@ -15,7 +15,11 @@ export default function EventHeader({ event, onShare, onShowQR }: EventHeaderPro
   const isMobile = useIsMobile();
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-wedding-gold/20 shadow-sm">
+    <header 
+      className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-wedding-gold/20 shadow-sm"
+      role="banner"
+      aria-label="Event header"
+    >
       <div className="mobile-container">
         <div className={`flex items-center justify-between ${isMobile ? 'py-3' : 'py-4'}`}>
           <div className="flex-1 min-w-0">
@@ -41,8 +45,9 @@ export default function EventHeader({ event, onShare, onShowQR }: EventHeaderPro
               size={isMobile ? "sm" : "default"}
               onClick={onShare}
               className={`mobile-button ${isMobile ? 'px-3 py-2' : ''}`}
+              aria-label="Share event link"
             >
-              <Share2 className={`${isMobile ? 'h-4 w-4' : 'h-5 w-5'}`} />
+              <Share2 className={`${isMobile ? 'h-4 w-4' : 'h-5 w-5'}`} aria-hidden="true" />
               {!isMobile && <span className="ml-2">Share</span>}
             </Button>
             <Button
@@ -50,8 +55,9 @@ export default function EventHeader({ event, onShare, onShowQR }: EventHeaderPro
               size={isMobile ? "sm" : "default"}
               onClick={onShowQR}
               className={`mobile-button ${isMobile ? 'px-3 py-2' : ''}`}
+              aria-label="Show QR code"
             >
-              <QrCode className={`${isMobile ? 'h-4 w-4' : 'h-5 w-5'}`} />
+              <QrCode className={`${isMobile ? 'h-4 w-4' : 'h-5 w-5'}`} aria-hidden="true" />
               {!isMobile && <span className="ml-2">QR</span>}
             </Button>
           </div>
