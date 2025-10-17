@@ -75,6 +75,7 @@ ecosystem.monitoring.config.js
 
 # Local configuration
 .rovodev/
+.gemini/
 
 # Exclude Cloudflare deployment folders
 cloudflare-nextjs/
